@@ -63,6 +63,11 @@
  *                INVITATION ID is generated once per named row and placed
  *                before the name in new links. It is the primary identity;
  *                Link names remain available for already-sent older links.
+ *
+ *                RITZ-CARLTON BY DEFAULT is an admin checkbox. When ticked,
+ *                the guest sees The Ritz-Carlton, Bangkok as already arranged
+ *                and is not asked to choose a hotel. They can confirm one or
+ *                two nights and an optional arrival time on the same page.
  *   Guest List — one row per confirmed person, written by the site. Each
  *                invitation's rows are replaced whenever it re-submits.
  *                Diet and welcome-dinner attendance are selected per guest; Table/Room columns
@@ -133,6 +138,7 @@ var IHEADERS = ['Invitation no.','Guest name','Companion name','Max seats','Holy
    like any column of yours. */
 var LINKNAMES_HEADER = 'Link names';
 var INV_ID_HEADER = 'Invitation ID';
+var RITZ_DEFAULT_HEADER = 'Ritz-Carlton by default';
 var SAVE_LOG_SHEET = 'RSVP errors';
 var SAVE_LOG_HEADERS = ['Time (WIB)', 'Action', 'Name on link', 'Invitation ID',
                         'Save ID', 'Requested attendance', 'Requested pax', 'Error', 'Retryable'];
@@ -194,6 +200,7 @@ var OLHEADERS  = ['Time (WIB)','Invitation no.','Name on link','Page shown',
 
 var ACCOM_LABELS = {
   provided: 'Arranged hotel (hosted)',
+  ritzDefault: 'The Ritz-Carlton, Bangkok',
   upgrade:  'Upgrade hotel (own expense)',
   self:     'Self-arranged',
   custom:   'Custom arrangements'
@@ -236,6 +243,7 @@ function upgradeRsvpReliability() {
       for (var i = 0; i < n; i++) links.push([formula.replace(/\{r\}/g, i + 2)]);
       s.getRange(2, ICOL.LINK, n, 1).setFormulas(links);
     }
+    ensureRitzDefaultColumn_(s);
     restampNumbers_();
     return 'RSVP reliability upgrade complete. Existing answers kept in place. ' +
       'Now deploy a New version of the existing web app.';
@@ -535,7 +543,19 @@ function writeInvitationFormulas_(s) {
   s.getRange(2, ICOL.LINK, n, 1).setFormulas(L);
   writeMessageFormulas_(s, n, key);
   ensureTickboxColumn_(s, ICOL.HOLMAT, n);
+  ensureRitzDefaultColumn_(s, n + 1);
   return syncInvitationStatus_(s);
+}
+
+/** Admin-owned assignment: checked invitations are shown the Ritz-Carlton
+ * stay as already arranged, without a hotel choice on the guest form. */
+function ensureRitzDefaultColumn_(s, rows) {
+  var col = headerCol_(s, RITZ_DEFAULT_HEADER, 185,
+    'Check this box to assign The Ritz-Carlton, Bangkok as this invitation’s accommodation. Guests will not be asked to choose a hotel.');
+  var count = Math.max(FILL_ROWS, s.getLastRow(), rows || 0) - 1;
+  ensureSize_(s, count + 1, col);
+  ensureTickboxColumn_(s, col, count);
+  return col;
 }
 
 function invitationLinkFormula_(idCol) {
@@ -1045,12 +1065,15 @@ function handleDetails_(p) {
     return { ok: false, error: 'welcome_dinner_required' };
   }
 
-  var accom = ACCOM_LABELS[String(p.accommodation)] || '';
+  var ritzDefault = !!inv.ritzDefault[identity.row];
+  var accommodationCode = ritzDefault ? 'ritzDefault' : String(p.accommodation);
+  var accom = ACCOM_LABELS[accommodationCode] || '';
   if (!accom) return { ok: false, error: 'accommodation_required' };
 
   var nights = '';
-  if (String(p.accommodation) === 'provided') {
+  if (accommodationCode === 'provided' || accommodationCode === 'ritzDefault') {
     nights = parseInt(p.nights, 10);
+    if (ritzDefault && !(nights >= 1 && nights <= HOSTED_NIGHTS)) nights = HOSTED_NIGHTS;
     if (!(nights >= 1 && nights <= HOSTED_NIGHTS)) return { ok: false, error: 'nights_required' };
   } else if (String(p.accommodation) === 'upgrade') { // accept older open pages
     nights = parseInt(p.nights, 10);
@@ -1481,7 +1504,8 @@ function getStatus_(rawKey, id) {
   var identity = resolveInvitation_(inv, { key: rawKey, id: id });
   var invite = identity.row ? {
     id: identity.id, name: identity.name,
-    maxGuests: inv.seats[identity.row], holyMatrimony: inv.holy[identity.row]
+    maxGuests: inv.seats[identity.row], holyMatrimony: inv.holy[identity.row],
+    ritzCarltonDefault: !!inv.ritzDefault[identity.row]
   } : null;
   if (!identity.row) return { ok: true, found: false, invitationError: identity.error };
   var sheet = sheet_(RSVP_SHEET);
@@ -1614,15 +1638,16 @@ function ensureSize_(s, rows, cols) {
 function invitationContext_(create, s) {
   s = s || SpreadsheetApp.getActiveSpreadsheet().getSheetByName(INV_SHEET);
   var inv = { s: s, col: 0, cur: Object.create(null), alias: Object.create(null), lists: {},
-              ids: Object.create(null), rowIds: {}, names: {}, seats: {}, holy: {}, current: [],
+              ids: Object.create(null), rowIds: {}, names: {}, seats: {}, holy: {}, ritzDefault: {}, current: [],
               ambiguous: Object.create(null) };
   if (!s) return inv;
   inv.col = linkNamesCol_(s, create);
   var head = s.getRange(1, 1, 1, s.getLastColumn()).getValues()[0];
   var idCol = head.indexOf(INV_ID_HEADER) + 1;
+  var ritzCol = head.indexOf(RITZ_DEFAULT_HEADER) + 1;
   var n = s.getLastRow() - 1;
   if (n < 1) return inv;
-  var width = Math.max(ICOL.HOLMAT, inv.col, idCol);
+  var width = Math.max(ICOL.HOLMAT, inv.col, idCol, ritzCol);
   var rows = s.getRange(2, 1, n, width).getValues();
 
   for (var i = 0; i < n; i++) {
@@ -1639,6 +1664,7 @@ function invitationContext_(create, s) {
     inv.holy[row] = rows[i][ICOL.HOLMAT - 1] === true;
     var id = idCol ? String(rows[i][idCol - 1] || '') : '';
     inv.rowIds[row] = id;
+    inv.ritzDefault[row] = ritzCol > 0 && rows[i][ritzCol - 1] === true;
     if (id) inv.ids[id] = id in inv.ids ? 0 : row; // duplicated IDs must not claim another guest
     inv.lists[row] = inv.col ? splitNames_(rows[i][inv.col - 1]) : [];
     inv.lists[row].forEach(function (a) {

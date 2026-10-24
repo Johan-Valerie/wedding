@@ -48,6 +48,7 @@
     });
   }
   var invitationNames = guestKey.split(/\s+&\s+/).map(function (x) { return x.trim(); }).filter(Boolean);
+  var ritzCarltonDefault = false;
   var maxGuests = parseInt(params.get('max'), 10);
   var guestsInput = $('#rsvp-guests');
   if (guestsInput && maxGuests > 0) {
@@ -827,6 +828,9 @@
       parts.push(n === 1 ? 'Your one-night stay is with our compliments.'
         : n === 2 ? 'Your two-night stay is with our compliments.'
         : 'Your stay is with our compliments.');
+    } else if (yes && accomCode === 'ritzDefault') {
+      parts.push('The Ritz-Carlton, Bangkok');
+      parts.push('Your stay has been arranged.');
     } else if (yes && accomCode === 'self') {
       parts.push('Self-arranged stay');
     } else if (yes && accomCode === 'custom') {
@@ -849,6 +853,11 @@
     var n = parseInt(nightsSel && nightsSel.value, 10) || 0;
     if (!nightsNote) return;
     nightsNote.className = 'nights-note';
+    if (ritzCarltonDefault) {
+      nightsNote.classList.add('ok');
+      nightsNote.textContent = 'Your stay at The Ritz-Carlton, Bangkok has been arranged.';
+      return;
+    }
     if (!chosen || chosen.value !== 'provided') { nightsNote.textContent = ''; return; }
     nightsNote.classList.add('ok');
     nightsNote.textContent = n ? (n === 1 ? 'Your one-night stay is with our compliments.'
@@ -857,12 +866,12 @@
   }
   function syncNightsRow() {
     var chosen = detailsForm && detailsForm.querySelector('input[name=accommodation]:checked');
-    var needsNights = !!(chosen && chosen.value === 'provided');
+    var needsNights = ritzCarltonDefault || !!(chosen && chosen.value === 'provided');
     if (nightsRow) nightsRow.hidden = !needsNights;
     var customContact = $('#custom-contact');
     if (customContact) customContact.hidden = !(chosen && chosen.value === 'custom');
     if (!needsNights) { if (nightsSel) nightsSel.value = ''; }
-    else if (nightsSel && !nightsSel.value) { nightsSel.value = '2'; }   // default: the 2 nights we host
+    else if (nightsSel && !nightsSel.value) { nightsSel.value = '2'; }
     updateNightsNote();
   }
   if (detailsForm) {
@@ -1159,12 +1168,13 @@
   }
   function detailsPayload(reportError) {
     var chosen = detailsForm && $('input[name=accommodation]:checked', detailsForm);
+    var accommodation = ritzCarltonDefault ? 'ritzDefault' : (chosen && chosen.value);
     var nights = (nightsSel && nightsSel.value) || '';
     var date = (arrivalInput && arrivalInput.value) || '';
     var hour = ($('#details-arrival-hour') && $('#details-arrival-hour').value) || '';
-    var error = !chosen ? 'Please choose an accommodation option first.'
-      : chosen.value === 'custom' && !customReady ? 'Please contact us on WhatsApp to arrange this stay.'
-      : chosen.value === 'provided' && (Number(nights) < 1 || Number(nights) > HOSTED_NIGHTS) ? 'Please select one or two nights.'
+    var error = !accommodation ? 'Please choose an accommodation option first.'
+      : accommodation === 'custom' && !customReady ? 'Please contact us on WhatsApp to arrange this stay.'
+      : (accommodation === 'provided' || accommodation === 'ritzDefault') && (Number(nights) < 1 || Number(nights) > HOSTED_NIGHTS) ? 'Please select one or two nights.'
       : date && hour === '' ? 'Please pick your arrival hour too.'
       : !date && hour !== '' ? 'Please pick your arrival date too.' : '';
     if (error) { if (reportError) saveNote('#details-note', error); return null; }
@@ -1176,8 +1186,8 @@
         savedWelcomeDinner.every(function (v) { return v === 'yes' || v === 'no'; })) {
       fields.welcomeDinner = savedWelcomeDinner.slice();
     }
-    fields.accommodation = chosen.value;
-    fields.nights = chosen.value === 'provided' ? nights : '';
+    fields.accommodation = accommodation;
+    fields.nights = (accommodation === 'provided' || accommodation === 'ritzDefault') ? nights : '';
     fields.arrival = date; fields.arrivalHour = hour;
     /* Names, diets and dinner choices Apps Script has already confirmed are
        not written again: the post then carries only the stay, and the sheet
@@ -1599,6 +1609,14 @@
       if (events) events.classList.toggle('three', withHolyMatrimony);
       refreshCalendarLinks();
     }
+    if (typeof info.ritzCarltonDefault === 'boolean') {
+      ritzCarltonDefault = info.ritzCarltonDefault;
+      var options = $('.radio-col', detailsForm);
+      var assignment = $('#ritz-default-note');
+      if (options) options.hidden = ritzCarltonDefault;
+      if (assignment) assignment.hidden = !ritzCarltonDefault;
+      syncNightsRow();
+    }
   }
 
   /* Returning guests see the information and All Set pages; the deadline
@@ -1618,13 +1636,13 @@
     syncAttendance();
     buildGuestFields(parseInt(guestsInput && guestsInput.value, 10) || 1, true);
     var nights = Number(d.nights) || 0;
-    var accom = d.accommodation === 'upgrade' ||
-      (d.accommodation === 'provided' && nights > HOSTED_NIGHTS) ? 'custom' : d.accommodation;
+    var accom = ritzCarltonDefault ? 'ritzDefault' : (d.accommodation === 'upgrade' ||
+      (d.accommodation === 'provided' && nights > HOSTED_NIGHTS) ? 'custom' : d.accommodation);
     if (detailsForm) $$('input[name=accommodation]', detailsForm).forEach(function (el) {
       el.checked = el.value === accom;
     });
     syncNightsRow();
-    if (accom === 'provided' && nights && nightsSel) nightsSel.value = String(nights);
+    if ((accom === 'provided' || accom === 'ritzDefault') && nights && nightsSel) nightsSel.value = String(nights);
     updateNightsNote();
     var arrival = /^(\d{4}-\d{2}-\d{2})(?:\s+(\d{1,2}):\d{2})?/.exec(String(d.arrival || ''));
     setArrivalDate(arrival ? arrival[1] : '', false);
@@ -1647,6 +1665,7 @@
   if (pendingKey) {
     try { pendingSave = JSON.parse(localStorage.getItem(pendingKey) || 'null'); } catch (err) {}
   }
+  if (cachedResponse && cachedResponse.invite) applyInvitation(cachedResponse.invite);
   function restorePendingResponse() {
     var p = pendingSave;
     if (!p || (p.action !== 'rsvp' && p.action !== 'details')) return;
@@ -1664,7 +1683,7 @@
     syncAttendance();
     buildGuestFields(Number(guestsInput && guestsInput.value) || 1, true);
     if (p.action === 'details') {
-      $$('input[name=accommodation]', detailsForm).forEach(function (el) { el.checked = el.value === p.accommodation; });
+      if (!ritzCarltonDefault) $$('input[name=accommodation]', detailsForm).forEach(function (el) { el.checked = el.value === p.accommodation; });
       syncNightsRow();
       if (nightsSel && p.nights) nightsSel.value = String(p.nights);
       setArrivalDate(p.arrival || '', false);

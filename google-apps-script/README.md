@@ -1,4 +1,4 @@
-# Wedding RSVP reliability update — 12 October 2026
+# Wedding RSVP reliability and Ritz-Carlton defaults — 24 October 2026
 
 The website and Apps Script are deployed separately. Publishing this repository
 does **not** update the Google Apps Script web app.
@@ -10,9 +10,10 @@ does **not** update the Google Apps Script web app.
 2. Open your wedding Apps Script project and replace its code with **all of
    [Code.gs](Code.gs)**, then save.
 3. Select **upgradeRsvpReliability** in the function dropdown and click **Run**.
-   This validates the current layout and adds invitation/save IDs and the
-   **RSVP errors** tab in place. Existing response rows, dates, approved wishes,
-   dietary/dinner choices, accommodation, and custom columns are preserved.
+   This validates the current layout and adds invitation/save IDs, the
+   **Ritz-Carlton by default** checkbox column, and the **RSVP errors** tab in
+   place. Existing response rows, dates, approved wishes, dietary/dinner choices,
+   accommodation, and custom columns are preserved.
    Wait for successful completion. If it reports an error, keep the existing
    deployment running and review the error before deploying.
 4. Immediately choose **Deploy → Manage deployments → Edit → New version →
@@ -51,6 +52,11 @@ the new script deployment.
   identity, save ID, and reason in **RSVP errors**. A failure log is evidence of
   an attempted answer, not proof that it was saved. Only RSVP confirms the save.
   Historical attempts from before this deployment cannot be reconstructed.
+- On the **Invitation** tab, tick **Ritz-Carlton by default** for each assigned
+  invitation. Those guests see the hotel already arranged, are not asked to
+  choose an accommodation, and can confirm one or two nights. The backend also
+  applies the assignment if an older page sends another hotel choice. All boxes
+  start unchecked; tick only the invitations you have assigned.
 
 ## Managing invitations
 
