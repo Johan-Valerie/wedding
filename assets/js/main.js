@@ -35,16 +35,65 @@
   /* ── personalization: ?to= & &max= ───────────────────────── */
   var params = new URLSearchParams(window.location.search);
   var invitationId = params.get('id') || '';
-  var guest = params.get('to');
-  var guestKey = '';
-  var linkGuestKey = '';
-  if (guest) {
-    var decoded;
-    try { decoded = decodeURIComponent(guest); } catch (e) { decoded = guest; }
-    guestKey = decoded;
-    linkGuestKey = decoded;
+  var guestKey = params.get('to') || '';
+  try { guestKey = decodeURIComponent(guestKey); } catch (err) {}
+
+  function getRsvpStatus(key, id, options) {
+    return fetch(API_URL + '?action=status&key=' + encodeURIComponent(key) +
+      '&id=' + encodeURIComponent(id), options).then(function (r) { return r.json(); });
+  }
+  function hasCompletedAttendance(response) {
+    return !!(response && response.found && response.detailsDone &&
+      String(response.attending).toLowerCase() === 'yes');
+  }
+
+  var guestGuide = $('#guest-guide');
+  if (guestGuide) {
+    initGuestGuide();
+    return;
+  }
+  function initGuestGuide() {
+    var invitationLink = $('#guide-invitation-link');
+    invitationLink.href = 'index.html' + window.location.search;
+    if (!guestKey && !invitationId) return;
+
+    var access = $('#guide-access');
+    var status = $('#guide-status');
+    var retry = $('#guide-retry');
+    function check() {
+      var retrying = !retry.hidden;
+      status.textContent = 'Checking your RSVP\u2026';
+      retry.disabled = true;
+      var controller = new AbortController();
+      var timeout = setTimeout(function () { controller.abort(); }, 15000);
+      getRsvpStatus(guestKey, invitationId, { cache: 'no-store', signal: controller.signal })
+        .then(function (response) {
+          if (!response || response.ok === false) throw new Error('status_failed');
+          if (!hasCompletedAttendance(response)) {
+            status.textContent = 'Wedding weekend details are available after you confirm your attendance.';
+            retry.hidden = true;
+            return;
+          }
+          $('#guide-ceremony').hidden = !(response.invite && response.invite.holyMatrimony === true);
+          guestGuide.hidden = false;
+          access.hidden = true;
+          if (retrying) $('#guide-title').focus();
+        }).catch(function () {
+          status.textContent = 'We couldn\u2019t check your RSVP. Please try again.';
+          retry.hidden = false;
+        }).finally(function () {
+          clearTimeout(timeout);
+          retry.disabled = false;
+        });
+    }
+    retry.addEventListener('click', check);
+    check();
+  }
+
+  var linkGuestKey = guestKey;
+  if (guestKey) {
     $$('.guest-name-slot').concat([$('#guest-name')]).forEach(function (el) {
-      if (el) el.textContent = decoded;
+      if (el) el.textContent = guestKey;
     });
   }
   var invitationNames = guestKey.split(/\s+&\s+/).map(function (x) { return x.trim(); }).filter(Boolean);
@@ -470,10 +519,11 @@
   }
   $$('#nav-menu a').forEach(function (a) {
     a.addEventListener('click', function (e) {
-      e.preventDefault();
-      var target = $(a.getAttribute('href'));
       setNavOpen(false);
-      jumpToSection(target);
+      var href = a.getAttribute('href');
+      if (href.charAt(0) !== '#') return;
+      e.preventDefault();
+      jumpToSection($(href));
     });
   });
 
@@ -956,6 +1006,22 @@
       }
     });
   }
+  function syncGuestGuideLinks(response, fallbackKey) {
+    var nav = $('#guest-guide-nav');
+    var button = $('#details-done [data-guest-guide-link]');
+    if (!nav && !button) return;
+    var search = new URLSearchParams(window.location.search);
+    if (invitationId) search.set('id', invitationId);
+    if (!search.get('to') && !invitationId && fallbackKey) search.set('to', fallbackKey);
+    var available = hasCompletedAttendance(response) && !!(search.get('to') || search.get('id'));
+    if (available) {
+      $$('[data-guest-guide-link]').forEach(function (link) {
+        link.href = 'guest-details.html?' + search.toString();
+      });
+    }
+    if (nav) nav.hidden = !available;
+    if (button) button.hidden = !available;
+  }
   function rememberResponse(fields) {
     responseData = responseData || { ok: true, found: true, detailsDone: false };
     if (fields.attending === 'yes' &&
@@ -988,6 +1054,7 @@
         ? fields.arrival + ' ' + ('0' + fields.arrivalHour).slice(-2) + ':00' : '';
       responseData.detailsDone = true;
     }
+    syncGuestGuideLinks(responseData, fields.key);
     if (cacheKey) {
       try { localStorage.setItem(cacheKey, JSON.stringify(responseData)); } catch (err) {}
     }
@@ -1625,6 +1692,7 @@
   function restoreResponse(d) {
     if (!d || !d.found || touched || detailsTouched) return;
     responseData = d;
+    syncGuestGuideLinks(d, d.name);
     savedNames = Array.isArray(d.guests) ? d.guests : String(d.guests || '').split('\n').filter(String);
     savedDiets = Array.isArray(d.diets) ? d.diets : [];
     savedWelcomeDinner = Array.isArray(d.welcomeDinner) ? d.welcomeDinner : [];
@@ -1697,6 +1765,7 @@
     if (detailsSection) detailsSection.hidden = true;
     editingResponse = !!prior.found;
     responseData = prior.found ? prior : null;
+    syncGuestGuideLinks(null);
     var nav = $('#nav-menu a[data-rsvp-link]');
     if (nav) nav.setAttribute('href', '#rsvp');
     resetButtons(); showStep(1);
@@ -1707,8 +1776,7 @@
   else restoreResponse(cachedResponse);
   if (API_URL && (guestKey || invitationId)) {
     if (!cachedResponse && !pendingSave && rsvpSection) rsvpSection.hidden = true;
-    fetch(API_URL + '?action=status&key=' + encodeURIComponent(guestKey) + '&id=' + encodeURIComponent(invitationId))
-      .then(function (r) { return r.json(); })
+    getRsvpStatus(guestKey, invitationId)
       .then(function (d) {
         if (!d || d.ok === false) throw new Error('status_failed');
         applyInvitation(d.invite);
@@ -1720,6 +1788,7 @@
         } else if (d.found) restoreResponse(d);
         else if (!touched && !detailsTouched) {
           responseData = null;
+          syncGuestGuideLinks(null);
           if (cacheKey) { try { localStorage.removeItem(cacheKey); } catch (err) {} }
           if (rsvpSection) rsvpSection.hidden = false;
           if (infoSection) infoSection.hidden = true;
