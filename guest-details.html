@@ -3,21 +3,23 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#f7f3eb">
+  <meta name="theme-color" content="#e5e0d8">
   <meta name="robots" content="noindex, nofollow">
   <meta name="referrer" content="no-referrer">
   <title>Wedding Weekend | Johan &amp; Valerie</title>
   <link rel="icon" href="assets/img/favicon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital@0;1&amp;display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600&amp;family=Cormorant+Garamond:ital,wght@0,300;0,500;1,300;1,400&amp;display=swap">
   <link rel="preload" as="image" href="assets/img/cover.jpg" fetchpriority="high">
-  <link rel="stylesheet" href="assets/css/guest-details.css?v=20261210-guest-scroll">
-  <script src="assets/js/main.js?v=20261210-guest-scroll" defer></script>
+  <link rel="preload" as="font" type="font/woff2" href="assets/fonts/PinyonScript.woff2" crossorigin>
+  <link rel="stylesheet" href="assets/css/guest-details.css?v=20261210-guest-style">
+  <script src="assets/js/main.js?v=20261210-guest-style" defer></script>
 </head>
 <body>
   <header class="guide-header">
     <p class="couple">Johan &amp; Valerie</p>
+    <a class="guide-home" href="#weekend" aria-label="Wedding Weekend cover"><img src="assets/img/monogram.webp" alt="" width="31" height="31"></a>
     <a id="guide-invitation-link" class="guide-back" href="index.html"><span aria-hidden="true">&larr;</span> Back to invitation</a>
   </header>
 
@@ -30,7 +32,11 @@
 
     <div id="guest-guide" hidden>
       <div class="guide-side" aria-hidden="true">
-        <p>Johan &amp; Valerie</p>
+        <div class="guide-side-caption">
+          <p>The wedding of</p>
+          <p class="guide-side-names">Johan &amp; Valerie</p>
+          <p>Saturday, 9 January 2027 &mdash; La Chapelle, Bangkok</p>
+        </div>
       </div>
 
       <nav class="guide-nav" aria-label="Wedding weekend">
@@ -42,8 +48,13 @@
 
       <section class="guide-scene guide-hero" id="weekend" aria-labelledby="guide-title">
         <div class="guide-content">
-          <h1 class="guide-reveal" id="guide-title" tabindex="-1">Wedding <em>Weekend</em></h1>
-          <p class="guide-label guide-reveal">8&ndash;9 January 2027 &middot; Bangkok</p>
+          <h1 class="guide-label guide-reveal" id="guide-title" tabindex="-1">Wedding Weekend</h1>
+          <div class="guide-hero-names guide-reveal" aria-hidden="true">
+            <span class="guide-name">Johan</span>
+            <span class="guide-name-amp">&amp;</span>
+            <span class="guide-name">Valerie</span>
+          </div>
+          <p class="guide-hero-date guide-reveal">8&ndash;9 January 2027 <em>Bangkok, Thailand</em></p>
           <a class="guide-scroll guide-reveal" href="#schedule" aria-label="Scroll to the welcome dinner">Scroll <span aria-hidden="true"></span></a>
         </div>
       </section>
@@ -51,11 +62,16 @@
       <section class="guide-scene guide-cruise" id="schedule" aria-labelledby="cruise-title">
         <div class="guide-content">
           <header class="guide-reveal">
-            <p class="guide-label"><time datetime="2027-01-08">Friday, 8 January</time></p>
             <h2 id="cruise-title">Cruise Welcome Dinner</h2>
+            <div class="guide-date-grid">
+              <span class="guide-date-side" aria-hidden="true">Friday</span>
+              <time class="guide-date" datetime="2027-01-08" aria-label="Friday, 8 January 2027">
+                <span>Jan</span><strong>8</strong><span>2027</span>
+              </time>
+              <time class="guide-date-side" datetime="2027-01-08T17:30:00+07:00">5:30 PM</time>
+            </div>
           </header>
           <div class="guide-reveal">
-            <p class="guide-dinner-time"><time datetime="2027-01-08T17:30:00+07:00">5:30 PM</time></p>
             <p class="guide-note">Dinner begins &middot; Bangkok time<br>Boarding time to be confirmed.</p>
             <a class="guide-link guide-pill" href="#transportation">Hotel pickup for the cruise <span aria-hidden="true">&darr;</span></a>
           </div>
@@ -65,8 +81,14 @@
       <section class="guide-scene guide-wedding" id="wedding" aria-labelledby="wedding-title">
         <div class="guide-content">
           <header class="guide-reveal">
-            <p class="guide-label"><time datetime="2027-01-09">Saturday, 9 January</time></p>
             <h2 id="wedding-title">Wedding Day</h2>
+            <div class="guide-date-grid">
+              <span class="guide-date-side" aria-hidden="true">Saturday</span>
+              <time class="guide-date" datetime="2027-01-09" aria-label="Saturday, 9 January 2027">
+                <span>Jan</span><strong>9</strong><span>2027</span>
+              </time>
+              <span class="guide-date-side" aria-hidden="true">Bangkok</span>
+            </div>
             <p class="guide-venue">La Chapelle Bangkok</p>
           </header>
           <ul class="guide-timeline guide-reveal" role="list">
@@ -111,7 +133,7 @@
             <div class="guide-attire-group">
               <h3>Gentlemen</h3>
               <p>Please wear a classic suit in black or khaki.</p>
-              <ul class="guide-palette" role="list" aria-label="Gentlemen's colours">
+              <ul class="guide-palette guide-suit-palette" role="list" aria-label="Gentlemen's colours">
                 <li><span class="swatch black" aria-hidden="true"></span>Black</li>
                 <li><span class="swatch khaki" aria-hidden="true"></span>Khaki</li>
               </ul>

@@ -94,7 +94,7 @@
   function activateGuestGuide() {
     var root = document.documentElement;
     root.classList.add('guide-open');
-    $('meta[name="theme-color"]').content = '#171813';
+    $('meta[name="theme-color"]').content = '#000000';
 
     /* Mandatory snap can trap the bottom of a section on short screens. */
     var scenes = $$('.guide-scene', guestGuide);
