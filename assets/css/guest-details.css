@@ -212,39 +212,53 @@ a:focus-visible, button:focus-visible { outline: 2px solid currentColor; outline
 .guide-scroll span { width: 1px; height: 1.125rem; background: currentColor; }
 
 .guide-cruise { --photo: url('../img/story.jpg'); }
-.guide-date-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-  align-items: center;
-  gap: .85rem;
-  margin: .95rem auto .75rem;
-  max-width: 17.5rem;
-  font-variant-numeric: lining-nums tabular-nums;
-}
-.guide-date-side {
-  padding-block: .35rem;
-  border-block: 1px solid var(--guide-line);
-  font-size: .71875rem;
-  letter-spacing: .05em;
-  text-transform: uppercase;
-}
-.guide-date { display: grid; justify-items: center; font-size: .6875rem; line-height: 1; text-transform: uppercase; }
-.guide-date strong { font-size: 2.0625rem; font-weight: 500; margin-block: .125rem; }
-.guide-date span:first-child { letter-spacing: .085em; }
-
 .guide-wedding { --photo: url('../img/events.jpg'); }
-.guide-timeline { padding: 0; margin: 1.1rem 0 .7rem; list-style: none; text-align: left; }
-.guide-timeline li {
-  display: grid;
-  grid-template-columns: 5rem minmax(0, 1fr);
-  gap: .35rem;
-  padding: .65rem 0;
-  border-top: 1px solid var(--guide-line);
+.guide-itinerary { max-width: 28rem; text-align: left; }
+.guide-itinerary-heading h2 {
+  font-size: clamp(1.85rem, 7vw, 2.5rem);
+  font-weight: 500;
+  letter-spacing: -.015em;
+  text-transform: none;
+  text-wrap: wrap;
 }
-.guide-timeline li:last-child { border-bottom: 1px solid var(--guide-line); }
-.guide-timeline time { font-size: .8125rem; font-variant-numeric: lining-nums tabular-nums; align-self: center; }
-.guide-timeline strong { font-size: 1.092rem; font-weight: 600; line-height: 1.35; }
-.guide-timeline span { display: block; color: var(--guide-soft); font: italic 400 1rem/1.25 var(--serif-light); }
+.guide-itinerary-heading .guide-note { margin-top: .3rem; }
+.guide-itinerary-heading .guide-venue { margin-top: .35rem; }
+
+.guide-agenda {
+  padding: 0;
+  margin: .85rem 0 .5rem;
+  list-style: none;
+  background: rgba(16, 16, 16, .56);
+  border: 1px solid var(--guide-line);
+}
+.guide-agenda li {
+  display: grid;
+  grid-template-columns: min(4.65rem, 28%) minmax(0, 1fr);
+  gap: .75rem;
+  padding: .65rem .75rem;
+}
+.guide-agenda li + li { border-top: 1px solid var(--guide-line); }
+.guide-agenda li[hidden] + li { border-top: 0; }
+.guide-agenda-clock { font-size: .875rem; font-weight: 600; font-variant-numeric: lining-nums tabular-nums; }
+.guide-time-pending { font: italic 400 1rem/1.2 var(--serif-light); color: var(--guide-soft); }
+.guide-agenda h3 { font-size: 1rem; font-weight: 600; line-height: 1.3; }
+.guide-agenda p { margin-top: .14rem; font-size: .8125rem; line-height: 1.42; color: var(--guide-soft); }
+.guide-agenda .guide-agenda-place { font: italic 400 1rem/1.2 var(--serif-light); }
+.guide-agenda p time { color: var(--guide-white); font-weight: 600; font-variant-numeric: lining-nums tabular-nums; white-space: nowrap; }
+
+.guide-shuttle {
+  margin-top: .85rem;
+  padding: .65rem .75rem;
+  border: 1px solid var(--guide-line);
+  border-inline-start: 2px solid var(--cream);
+  background: rgba(18, 18, 18, .56);
+}
+.guide-shuttle h3 { font-size: 1rem; font-weight: 600; }
+.guide-shuttle dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; margin: .4rem 0 0; }
+.guide-shuttle dt { font-size: .8125rem; line-height: 1.3; }
+.guide-shuttle dd { margin: 0; color: var(--guide-soft); font: italic 400 1rem/1.35 var(--serif-light); }
+.guide-arrival-note { margin-top: .65rem; }
+.guide-arrival-note + .guide-agenda { margin-top: .5rem; }
 
 .guide-attire { --photo: url('../img/verse.jpg'); --crop: center 64%; }
 .dress-theme { margin-top: .35rem; font: italic 400 1.4rem/1.2 var(--serif-light); }
@@ -273,7 +287,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid currentColor; outline
 .guide-routes article { padding: .65rem 0; border-top: 1px solid var(--guide-line); }
 .guide-routes article:last-child { border-bottom: 1px solid var(--guide-line); }
 .guide-routes h3 { margin: .2rem 0 .25rem; font-size: 1.125rem; font-weight: 600; }
-.guide-routes article > p:last-child { color: var(--guide-soft); font: italic 300 1rem/1.45 var(--serif-light); }
+.guide-address { margin-top: .25rem; color: var(--guide-soft); font-size: .875rem; }
 .guide-whatsapp { display: flex; width: fit-content; margin: .2rem auto 0; }
 
 @media (min-width: 64rem) {

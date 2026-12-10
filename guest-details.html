@@ -13,7 +13,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600&amp;family=Cormorant+Garamond:ital,wght@0,300;0,500;1,300;1,400&amp;display=swap">
   <link rel="preload" as="image" href="assets/img/cover.jpg" fetchpriority="high">
   <link rel="preload" as="font" type="font/woff2" href="assets/fonts/PinyonScript.woff2" crossorigin>
-  <link rel="stylesheet" href="assets/css/guest-details.css?v=20261210-guest-style">
+  <link rel="stylesheet" href="assets/css/guest-details.css?v=20261210-itinerary">
   <script src="assets/js/main.js?v=20261210-guest-style" defer></script>
 </head>
 <body>
@@ -60,53 +60,85 @@
       </section>
 
       <section class="guide-scene guide-cruise" id="schedule" aria-labelledby="cruise-title">
-        <div class="guide-content">
-          <header class="guide-reveal">
+        <div class="guide-content guide-itinerary">
+          <header class="guide-itinerary-heading guide-reveal">
+            <p class="guide-label"><time datetime="2027-01-08">Friday, 8 January 2027</time></p>
             <h2 id="cruise-title">Cruise Welcome Dinner</h2>
-            <div class="guide-date-grid">
-              <span class="guide-date-side" aria-hidden="true">Friday</span>
-              <time class="guide-date" datetime="2027-01-08" aria-label="Friday, 8 January 2027">
-                <span>Jan</span><strong>8</strong><span>2027</span>
-              </time>
-              <time class="guide-date-side" datetime="2027-01-08T17:30:00+07:00">5:30 PM</time>
-            </div>
+            <p class="guide-note">All times are local to Bangkok.</p>
           </header>
+          <ol class="guide-agenda guide-reveal" role="list">
+            <li>
+              <span class="guide-agenda-clock guide-time-pending">Time to follow</span>
+              <div>
+                <h3>Hotel pickup</h3>
+                <p>Transfer from Century Park Hotel Bangkok to the boarding pier.</p>
+              </div>
+            </li>
+            <li>
+              <span class="guide-agenda-clock guide-time-pending">Time to follow</span>
+              <div>
+                <h3>Expected arrival at the pier</h3>
+                <p>Pier, check-in, and boarding details to follow.</p>
+              </div>
+            </li>
+            <li>
+              <time class="guide-agenda-clock" datetime="2027-01-08T17:30:00+07:00">5:30 PM</time>
+              <div>
+                <h3>Welcome dinner begins</h3>
+              </div>
+            </li>
+          </ol>
           <div class="guide-reveal">
-            <p class="guide-note">Dinner begins &middot; Bangkok time<br>Boarding time to be confirmed.</p>
-            <a class="guide-link guide-pill" href="#transportation">Hotel pickup for the cruise <span aria-hidden="true">&darr;</span></a>
+            <a class="guide-link guide-pill" href="#transportation">Hotel pickup location <span aria-hidden="true">&darr;</span></a>
           </div>
         </div>
       </section>
 
       <section class="guide-scene guide-wedding" id="wedding" aria-labelledby="wedding-title">
-        <div class="guide-content">
-          <header class="guide-reveal">
+        <div class="guide-content guide-itinerary">
+          <header class="guide-itinerary-heading guide-reveal">
+            <p class="guide-label"><time datetime="2027-01-09">Saturday, 9 January 2027</time></p>
             <h2 id="wedding-title">Wedding Day</h2>
-            <div class="guide-date-grid">
-              <span class="guide-date-side" aria-hidden="true">Saturday</span>
-              <time class="guide-date" datetime="2027-01-09" aria-label="Saturday, 9 January 2027">
-                <span>Jan</span><strong>9</strong><span>2027</span>
-              </time>
-              <span class="guide-date-side" aria-hidden="true">Bangkok</span>
-            </div>
             <p class="guide-venue">La Chapelle Bangkok</p>
           </header>
-          <ul class="guide-timeline guide-reveal" role="list">
-            <li id="guide-ceremony" hidden>
-              <time datetime="2027-01-09T15:00:00+07:00">3:00 PM</time>
-              <div><strong>Holy Matrimony</strong><span>Jardin de Juliet</span></div>
-            </li>
-            <li>
-              <time datetime="2027-01-09T16:00:00+07:00">4:00 PM</time>
-              <div><strong>Cocktail Party</strong><span>La Fontaine</span></div>
-            </li>
-            <li>
-              <time datetime="2027-01-09T18:00:00+07:00">6:00 PM</time>
-              <div><strong>Wedding Reception</strong><span>Saint Hall</span></div>
-            </li>
-          </ul>
           <div class="guide-reveal">
-            <p class="guide-note">All times are local to Bangkok.<br>The wedding is an adults-only celebration.</p>
+            <div class="guide-shuttle">
+              <h3>Century Park Hotel to La Chapelle</h3>
+              <dl>
+                <div><dt>Hotel pickup</dt><dd>Time to follow</dd></div>
+                <div><dt>Expected venue arrival</dt><dd>Time to follow</dd></div>
+              </dl>
+            </div>
+            <p class="guide-note guide-arrival-note">All times are local to Bangkok. Suggested arrivals are for guests making their own way.</p>
+            <ol class="guide-agenda" role="list">
+              <li id="guide-ceremony" hidden>
+                <time class="guide-agenda-clock" datetime="2027-01-09T15:00:00+07:00">3:00 PM</time>
+                <div>
+                  <h3>Holy Matrimony</h3>
+                  <p class="guide-agenda-place">Jardin de Juliet</p>
+                  <p>Arrive by <time datetime="2027-01-09T14:30:00+07:00">2:30 PM</time> to allow time to find your seat.</p>
+                </div>
+              </li>
+              <li>
+                <time class="guide-agenda-clock" datetime="2027-01-09T16:00:00+07:00">4:00 PM</time>
+                <div>
+                  <h3>Cocktail Party</h3>
+                  <p class="guide-agenda-place">La Fontaine</p>
+                  <p>Arrive by <time datetime="2027-01-09T15:45:00+07:00">3:45 PM</time> if cocktails are your first event.</p>
+                </div>
+              </li>
+              <li>
+                <time class="guide-agenda-clock" datetime="2027-01-09T18:00:00+07:00">6:00 PM</time>
+                <div>
+                  <h3>Wedding Reception</h3>
+                  <p class="guide-agenda-place">Saint Hall</p>
+                  <p>For the reception only, arrive by <time datetime="2027-01-09T17:45:00+07:00">5:45 PM</time>. The reception is scheduled through <time datetime="2027-01-09T22:00:00+07:00">10:00 PM</time>.</p>
+                </div>
+              </li>
+            </ol>
+          </div>
+          <div class="guide-reveal">
+            <p class="guide-note">The wedding is an adults-only celebration.</p>
             <a class="guide-link guide-pill" href="https://maps.app.goo.gl/wJNkqQa7CohiGJSt9" target="_blank" rel="noopener">La Chapelle on Maps <span aria-hidden="true">&#8599;</span></a>
           </div>
         </div>
@@ -147,21 +179,23 @@
           <header class="guide-reveal">
             <h2 id="transport-title">Transportation</h2>
             <p class="guide-venue">Pickup from Century Park Hotel Bangkok</p>
+            <p class="guide-address">9 Ratchaprarop Road, Makkasan, Ratchathewi, Bangkok 10400</p>
+            <a class="guide-link guide-pill" href="https://www.google.com/maps/search/?api=1&amp;query=Century+Park+Hotel+Bangkok" target="_blank" rel="noopener">Century Park Hotel on Maps <span aria-hidden="true">&#8599;</span></a>
           </header>
           <div class="guide-routes guide-reveal">
             <article id="cruise-transport">
               <p class="guide-label"><time datetime="2027-01-08">Friday, 8 January</time></p>
               <h3>To the Cruise</h3>
-              <p>Pickup time and boarding pier to be confirmed.</p>
+              <a class="guide-link" href="#schedule">Cruise pickup and pier arrival <span aria-hidden="true">&#8593;</span></a>
             </article>
             <article>
               <p class="guide-label"><time datetime="2027-01-09">Saturday, 9 January</time></p>
               <h3>To La Chapelle Bangkok</h3>
-              <p>Pickup time to be confirmed.</p>
+              <p class="guide-address">393 Thep Rak Road, Tha Raeng, Bang Khen, Bangkok 10220</p>
+              <a class="guide-link" href="#wedding">Wedding pickup and venue arrival <span aria-hidden="true">&#8593;</span></a>
             </article>
           </div>
           <footer class="guide-reveal">
-            <a class="guide-link guide-pill" href="https://www.google.com/maps/search/?api=1&amp;query=Century+Park+Hotel+Bangkok" target="_blank" rel="noopener">Century Park Hotel on Maps <span aria-hidden="true">&#8599;</span></a>
             <a class="guide-link guide-whatsapp" href="https://wa.me/6281216668858" target="_blank" rel="noopener">Questions? Contact us on WhatsApp <span aria-hidden="true">&#8599;</span></a>
           </footer>
         </div>
