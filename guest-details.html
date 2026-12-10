@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#f7f3eb">
   <meta name="robots" content="noindex, nofollow">
   <meta name="referrer" content="no-referrer">
@@ -11,16 +11,17 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital@0;1&amp;display=swap">
-  <link rel="stylesheet" href="assets/css/guest-details.css">
-  <script src="assets/js/main.js?v=20261210-guest-guide" defer></script>
+  <link rel="preload" as="image" href="assets/img/cover.jpg" fetchpriority="high">
+  <link rel="stylesheet" href="assets/css/guest-details.css?v=20261210-guest-scroll">
+  <script src="assets/js/main.js?v=20261210-guest-scroll" defer></script>
 </head>
 <body>
-  <header class="guide-header guide-width">
+  <header class="guide-header">
     <p class="couple">Johan &amp; Valerie</p>
     <a id="guide-invitation-link" class="guide-back" href="index.html"><span aria-hidden="true">&larr;</span> Back to invitation</a>
   </header>
 
-  <main class="guide-width">
+  <main>
     <section id="guide-access" class="guide-access" aria-labelledby="guide-access-title">
       <h1 id="guide-access-title">Wedding Weekend</h1>
       <p id="guide-status" role="status">Open the Wedding Weekend page from your completed RSVP.</p>
@@ -28,84 +29,89 @@
     </section>
 
     <div id="guest-guide" hidden>
-      <div class="guide-hero">
-        <div class="guide-hero-copy">
-          <h1 id="guide-title" tabindex="-1">Wedding <em>Weekend</em></h1>
-          <p class="guide-label">8&ndash;9 January 2027 &middot; Bangkok</p>
-        </div>
-        <img src="assets/img/share.jpg" width="1200" height="720" alt="">
+      <div class="guide-side" aria-hidden="true">
+        <p>Johan &amp; Valerie</p>
       </div>
 
       <nav class="guide-nav" aria-label="Wedding weekend">
-        <a href="#schedule">Schedule</a>
+        <a href="#schedule">Cruise</a>
+        <a href="#wedding">Wedding</a>
         <a href="#dress-code">Dress Code</a>
-        <a href="#transportation">Transportation</a>
+        <a href="#transportation">Transport</a>
       </nav>
 
-      <section class="guide-section" id="schedule" aria-labelledby="schedule-title">
-        <div class="guide-section-heading">
-          <h2 id="schedule-title">Event Schedule</h2>
-          <p>All times are local to Bangkok.</p>
-        </div>
-        <div class="guide-grid">
-          <article class="guide-panel cruise-panel">
-            <p class="guide-label"><time datetime="2027-01-08">Friday, 8 January</time></p>
-            <h3>Cruise Welcome Dinner</h3>
-            <ul class="guide-timeline">
-              <li>
-                <time datetime="2027-01-08T17:30:00+07:00">5:30 PM</time>
-                <div><strong>Dinner begins</strong><span>Boarding time to be confirmed.</span></div>
-              </li>
-            </ul>
-            <a class="guide-link" href="#cruise-transport">Hotel pickup for the cruise <span aria-hidden="true">&darr;</span></a>
-          </article>
-
-          <article class="guide-panel">
-            <p class="guide-label"><time datetime="2027-01-09">Saturday, 9 January</time></p>
-            <h3>Wedding Day</h3>
-            <p class="guide-venue">La Chapelle Bangkok</p>
-            <ul class="guide-timeline">
-              <li id="guide-ceremony" hidden>
-                <time datetime="2027-01-09T15:00:00+07:00">3:00 PM</time>
-                <div><strong>Holy Matrimony</strong><span>Jardin de Juliet</span></div>
-              </li>
-              <li>
-                <time datetime="2027-01-09T16:00:00+07:00">4:00 PM</time>
-                <div><strong>Cocktail Party</strong><span>La Fontaine</span></div>
-              </li>
-              <li>
-                <time datetime="2027-01-09T18:00:00+07:00">6:00 PM</time>
-                <div><strong>Wedding Reception</strong><span>Saint Hall</span></div>
-              </li>
-            </ul>
-            <p class="guide-note">The wedding is an adults-only celebration.</p>
-            <a class="guide-link" href="https://maps.app.goo.gl/wJNkqQa7CohiGJSt9" target="_blank" rel="noopener">La Chapelle on Maps <span aria-hidden="true">&#8599;</span></a>
-          </article>
+      <section class="guide-scene guide-hero" id="weekend" aria-labelledby="guide-title">
+        <div class="guide-content">
+          <h1 class="guide-reveal" id="guide-title" tabindex="-1">Wedding <em>Weekend</em></h1>
+          <p class="guide-label guide-reveal">8&ndash;9 January 2027 &middot; Bangkok</p>
+          <a class="guide-scroll guide-reveal" href="#schedule" aria-label="Scroll to the welcome dinner">Scroll <span aria-hidden="true"></span></a>
         </div>
       </section>
 
-      <section class="guide-section" id="dress-code" aria-labelledby="dress-title">
-        <div class="guide-section-heading">
-          <h2 id="dress-title">Dress Code</h2>
-          <p>Wedding day &middot; Saturday, 9 January</p>
+      <section class="guide-scene guide-cruise" id="schedule" aria-labelledby="cruise-title">
+        <div class="guide-content">
+          <header class="guide-reveal">
+            <p class="guide-label"><time datetime="2027-01-08">Friday, 8 January</time></p>
+            <h2 id="cruise-title">Cruise Welcome Dinner</h2>
+          </header>
+          <div class="guide-reveal">
+            <p class="guide-dinner-time"><time datetime="2027-01-08T17:30:00+07:00">5:30 PM</time></p>
+            <p class="guide-note">Dinner begins &middot; Bangkok time<br>Boarding time to be confirmed.</p>
+            <a class="guide-link guide-pill" href="#transportation">Hotel pickup for the cruise <span aria-hidden="true">&darr;</span></a>
+          </div>
         </div>
-        <div class="guide-panel">
-          <h3 class="dress-theme">Understated Elegance</h3>
-          <div class="guide-grid attire-grid">
-            <div>
-              <h4>Ladies</h4>
+      </section>
+
+      <section class="guide-scene guide-wedding" id="wedding" aria-labelledby="wedding-title">
+        <div class="guide-content">
+          <header class="guide-reveal">
+            <p class="guide-label"><time datetime="2027-01-09">Saturday, 9 January</time></p>
+            <h2 id="wedding-title">Wedding Day</h2>
+            <p class="guide-venue">La Chapelle Bangkok</p>
+          </header>
+          <ul class="guide-timeline guide-reveal" role="list">
+            <li id="guide-ceremony" hidden>
+              <time datetime="2027-01-09T15:00:00+07:00">3:00 PM</time>
+              <div><strong>Holy Matrimony</strong><span>Jardin de Juliet</span></div>
+            </li>
+            <li>
+              <time datetime="2027-01-09T16:00:00+07:00">4:00 PM</time>
+              <div><strong>Cocktail Party</strong><span>La Fontaine</span></div>
+            </li>
+            <li>
+              <time datetime="2027-01-09T18:00:00+07:00">6:00 PM</time>
+              <div><strong>Wedding Reception</strong><span>Saint Hall</span></div>
+            </li>
+          </ul>
+          <div class="guide-reveal">
+            <p class="guide-note">All times are local to Bangkok.<br>The wedding is an adults-only celebration.</p>
+            <a class="guide-link guide-pill" href="https://maps.app.goo.gl/wJNkqQa7CohiGJSt9" target="_blank" rel="noopener">La Chapelle on Maps <span aria-hidden="true">&#8599;</span></a>
+          </div>
+        </div>
+      </section>
+
+      <section class="guide-scene guide-attire" id="dress-code" aria-labelledby="dress-title">
+        <div class="guide-content">
+          <header class="guide-reveal">
+            <p class="guide-label">Wedding day &middot; Saturday, 9 January</p>
+            <h2 id="dress-title">Dress Code</h2>
+            <p class="dress-theme">Understated Elegance</p>
+          </header>
+          <div class="guide-attire-panel guide-reveal">
+            <div class="guide-attire-group">
+              <h3>Ladies</h3>
               <p>Please wear formal attire in one of these shades and avoid beading, sequins and glitter.</p>
-              <ul class="guide-palette" aria-label="Ladies' colours">
+              <ul class="guide-palette" role="list" aria-label="Ladies' colours">
                 <li><span class="swatch pastel-yellow" aria-hidden="true"></span>Pastel Yellow</li>
                 <li><span class="swatch rose-smoke" aria-hidden="true"></span>Rose Smoke</li>
                 <li><span class="swatch laurel-green" aria-hidden="true"></span>Laurel Green</li>
                 <li><span class="swatch khaki" aria-hidden="true"></span>Khaki</li>
               </ul>
             </div>
-            <div>
-              <h4>Gentlemen</h4>
+            <div class="guide-attire-group">
+              <h3>Gentlemen</h3>
               <p>Please wear a classic suit in black or khaki.</p>
-              <ul class="guide-palette" aria-label="Gentlemen's colours">
+              <ul class="guide-palette" role="list" aria-label="Gentlemen's colours">
                 <li><span class="swatch black" aria-hidden="true"></span>Black</li>
                 <li><span class="swatch khaki" aria-hidden="true"></span>Khaki</li>
               </ul>
@@ -114,30 +120,30 @@
         </div>
       </section>
 
-      <section class="guide-section" id="transportation" aria-labelledby="transport-title">
-        <div class="guide-section-heading">
-          <h2 id="transport-title">Transportation</h2>
-          <a class="guide-link" href="https://www.google.com/maps/search/?api=1&amp;query=Century+Park+Hotel+Bangkok" target="_blank" rel="noopener">Century Park Hotel on Maps <span aria-hidden="true">&#8599;</span></a>
-        </div>
-        <div class="guide-grid">
-          <article class="guide-panel" id="cruise-transport">
-            <p class="guide-label"><time datetime="2027-01-08">Friday, 8 January</time></p>
-            <h3>To the Cruise</h3>
-            <p class="guide-route">From <strong>Century Park Hotel Bangkok</strong> to the cruise boarding pier.</p>
-            <p class="guide-note">Pickup time and boarding pier to be confirmed.</p>
-          </article>
-          <article class="guide-panel">
-            <p class="guide-label"><time datetime="2027-01-09">Saturday, 9 January</time></p>
-            <h3>To the Wedding</h3>
-            <p class="guide-route">From <strong>Century Park Hotel Bangkok</strong> to <strong>La Chapelle Bangkok</strong>.</p>
-            <p class="guide-note">Pickup time to be confirmed.</p>
-          </article>
+      <section class="guide-scene guide-transfers" id="transportation" aria-labelledby="transport-title">
+        <div class="guide-content">
+          <header class="guide-reveal">
+            <h2 id="transport-title">Transportation</h2>
+            <p class="guide-venue">Pickup from Century Park Hotel Bangkok</p>
+          </header>
+          <div class="guide-routes guide-reveal">
+            <article id="cruise-transport">
+              <p class="guide-label"><time datetime="2027-01-08">Friday, 8 January</time></p>
+              <h3>To the Cruise</h3>
+              <p>Pickup time and boarding pier to be confirmed.</p>
+            </article>
+            <article>
+              <p class="guide-label"><time datetime="2027-01-09">Saturday, 9 January</time></p>
+              <h3>To La Chapelle Bangkok</h3>
+              <p>Pickup time to be confirmed.</p>
+            </article>
+          </div>
+          <footer class="guide-reveal">
+            <a class="guide-link guide-pill" href="https://www.google.com/maps/search/?api=1&amp;query=Century+Park+Hotel+Bangkok" target="_blank" rel="noopener">Century Park Hotel on Maps <span aria-hidden="true">&#8599;</span></a>
+            <a class="guide-link guide-whatsapp" href="https://wa.me/6281216668858" target="_blank" rel="noopener">Questions? Contact us on WhatsApp <span aria-hidden="true">&#8599;</span></a>
+          </footer>
         </div>
       </section>
-
-      <footer class="guide-footer">
-        <a class="guide-link" href="https://wa.me/6281216668858" target="_blank" rel="noopener">Questions? Contact us on WhatsApp <span aria-hidden="true">&#8599;</span></a>
-      </footer>
     </div>
   </main>
 </body>

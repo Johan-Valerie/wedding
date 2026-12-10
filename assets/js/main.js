@@ -77,7 +77,8 @@
           $('#guide-ceremony').hidden = !(response.invite && response.invite.holyMatrimony === true);
           guestGuide.hidden = false;
           access.hidden = true;
-          if (retrying) $('#guide-title').focus();
+          activateGuestGuide();
+          if (retrying) $('#guide-title').focus({ preventScroll: true });
         }).catch(function () {
           status.textContent = 'We couldn\u2019t check your RSVP. Please try again.';
           retry.hidden = false;
@@ -88,6 +89,44 @@
     }
     retry.addEventListener('click', check);
     check();
+  }
+
+  function activateGuestGuide() {
+    var root = document.documentElement;
+    root.classList.add('guide-open');
+    $('meta[name="theme-color"]').content = '#171813';
+
+    /* Mandatory snap can trap the bottom of a section on short screens. */
+    var scenes = $$('.guide-scene', guestGuide);
+    var viewport = window.visualViewport;
+    function syncSnap() {
+      var height = viewport ? viewport.height : window.innerHeight;
+      root.classList.toggle('guide-snap', scenes.every(function (scene) {
+        return scene.offsetHeight <= height + 1;
+      }));
+    }
+    syncSnap();
+    window.addEventListener('resize', syncSnap);
+    if (viewport) viewport.addEventListener('resize', syncSnap);
+    if ('ResizeObserver' in window) {
+      var sceneObserver = new ResizeObserver(syncSnap);
+      scenes.forEach(function (scene) { sceneObserver.observe(scene); });
+    }
+
+    if ('IntersectionObserver' in window) {
+      var observer = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          entry.target.classList.toggle('in-view', entry.isIntersecting);
+        });
+      }, { rootMargin: '-16px 0px -16px' });
+      guestGuide.classList.add('guide-animated');
+      $$('.guide-reveal', guestGuide).forEach(function (el) { observer.observe(el); });
+    }
+
+    /* The guide was hidden when the browser first tried to follow the link. */
+    var target = document.getElementById(window.location.hash.slice(1));
+    var scene = target && guestGuide.contains(target) && target.closest('.guide-scene');
+    if (scene) scene.scrollIntoView({ block: 'start', behavior: 'instant' });
   }
 
   var linkGuestKey = guestKey;
