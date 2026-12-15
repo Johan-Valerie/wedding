@@ -15,6 +15,9 @@ function oldSheetFixture() {
   f.sheets['Guest List'].appendRow([1,'Guest One',1,'Preview Family & Partner','yesterday','Halal','Yes','Table 1']);
   f.sheets['Guest List'].appendRow([2,'Guest Two',1,'Preview Family & Partner','yesterday','None','No','=1+1']);
   for (const row of f.sheets.Invitation.rows) row.pop(); // legacy sheet has no ID column
+  // The in-memory sheet contains only these invitations. Keep the prefilled
+  // Ritz checkbox range the same height as the fixture during both upgrades.
+  c.FILL_ROWS = f.sheets.Invitation.getLastRow();
   delete f.sheets['RSVP errors'];
   const events = [];
   c.SpreadsheetApp.flush = () => events.push('flush');

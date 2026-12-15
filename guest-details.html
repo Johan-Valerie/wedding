@@ -13,8 +13,8 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600&amp;family=Cormorant+Garamond:ital,wght@0,300;0,500;1,300;1,400&amp;display=swap">
   <link rel="preload" as="image" href="assets/img/cover.jpg" fetchpriority="high">
   <link rel="preload" as="font" type="font/woff2" href="assets/fonts/PinyonScript.woff2" crossorigin>
-  <link rel="stylesheet" href="assets/css/guest-details.css?v=20261215-all-white">
-  <script src="assets/js/main.js?v=20261215-all-white" defer></script>
+  <link rel="stylesheet" href="assets/css/guest-details.css?v=20261215-personal">
+  <script src="assets/js/main.js?v=20261215-personal" defer></script>
 </head>
 <body>
   <header class="guide-header">
@@ -40,6 +40,7 @@
       </div>
 
       <nav class="guide-nav" aria-label="Wedding weekend">
+        <a href="#for-you">For You</a>
         <a href="#schedule">Cruise</a>
         <a href="#wedding">Wedding</a>
         <a href="#dress-code">Dress Code</a>
@@ -55,7 +56,36 @@
             <span class="guide-name">Valerie</span>
           </div>
           <p class="guide-hero-date guide-reveal">8&ndash;9 January 2027 <em>Bangkok, Thailand</em></p>
-          <a class="guide-scroll guide-reveal" href="#schedule" aria-label="Scroll to the welcome dinner">Scroll <span aria-hidden="true"></span></a>
+          <p class="guide-dedication guide-reveal" hidden>For <span data-guide-name></span></p>
+          <a class="guide-scroll guide-reveal" href="#for-you" aria-label="Scroll to your weekend details">Scroll <span aria-hidden="true"></span></a>
+        </div>
+      </section>
+
+      <section class="guide-scene guide-personal" id="for-you" aria-labelledby="personal-title">
+        <div class="guide-content">
+          <header class="guide-reveal">
+            <p class="guide-dear">Dear,</p>
+            <h2 id="personal-title" data-guide-name>Our Beloved Guest</h2>
+            <p class="guide-welcome">We&rsquo;re so happy you&rsquo;ll be joining us in Bangkok.</p>
+          </header>
+          <div class="guide-plans guide-reveal">
+            <a href="#schedule" id="guide-friday">
+              <span class="guide-label">Friday, 8 January</span>
+              <span>Welcome Dinner</span>
+              <span class="guide-party" id="guide-dinner-guests" hidden></span>
+            </a>
+            <a href="#wedding">
+              <span class="guide-label">Saturday, 9 January</span>
+              <span data-guide-ceremony hidden>Holy Matrimony, Cocktails &amp; Reception</span>
+              <span data-guide-reception hidden>Cocktails &amp; Reception</span>
+            </a>
+          </div>
+          <div class="guide-stay guide-reveal" id="guide-stay" hidden>
+            <h3 class="guide-label">Your Stay</h3>
+            <p id="guide-hotel"></p>
+            <div id="guide-rooms"></div>
+          </div>
+          <a class="guide-link guide-personal-contact guide-reveal" href="https://wa.me/6281216668858" target="_blank" rel="noopener">Questions? Contact us on WhatsApp <span aria-hidden="true">&#8599;</span></a>
         </div>
       </section>
 
@@ -247,7 +277,7 @@
                 <td>Century Park Hotel</td>
                 <td>La Chapelle <em>Holy Matrimony</em></td>
               </tr>
-              <tr>
+              <tr data-guide-reception hidden>
                 <th scope="row"><time datetime="2027-01-09T15:30:00+07:00">15:30</time></th>
                 <td>Century Park Hotel</td>
                 <td>La Chapelle <em>Reception only</em></td>

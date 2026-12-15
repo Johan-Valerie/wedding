@@ -1,9 +1,47 @@
-# Wedding RSVP reliability and Ritz-Carlton defaults — 24 October 2026
+# Wedding RSVP and Wedding Weekend
 
 The website and Apps Script are deployed separately. Publishing this repository
 does **not** update the Google Apps Script web app.
 
-## Update the live script
+## Wedding Weekend and room assignments
+
+The guide reads a completed Yes RSVP using `action=status&weekend=1`. The
+Invitation tab controls the greeting and Holy Matrimony, including Saturday’s
+shuttle. The Friday summary follows the dinner replies. The full Friday
+timetable remains available for reference.
+
+Use the current personalized link from **Invitation** when sending updates.
+The ID in that link grants access to the party's room details. Keep these links
+private. Name-only links still open the itinerary but omit roommates.
+Roommates are never included in the regular status response or local cache.
+
+The existing Apps Script project has a **Script property** named
+`WEEKEND_ROOMS`. Its JSON value has this structure, with illustrative values
+only.
+
+```json
+{"spreadsheetId":"private-file-id","tab":"Rooming","aliases":[["Host spelling","Hotel spelling"]]}
+```
+
+The sheet has the headers **NAME #1**, **NAME #2**, **Extra Bed**, **CHECK IN**,
+**CHECK OUT** in C2:G2. The last two columns are dates. The lookup covers
+the nights of 8 and 9 January 2027. An optional numeric `sourceYear` allows
+the same January dates from a hotel template saved with another year.
+The script reads the list each time a guest opens the guide. It never writes
+to the hotel file. Keep the file private.
+
+Room access requires an unambiguous match between the invitation, confirmed
+guest and hotel entry. Roommates can be on a different invitation. Correct
+spelling differences with an explicit alias in the private property.
+Use just names in the three occupant columns, including the extra bed.
+An unmatched or ambiguous booking shows a contact prompt. Guests with
+self-arranged stays or a Ritz-Carlton booking do not see Century Park rooms.
+
+For guide-only code changes, save Code.gs and deploy a new version of the
+existing web app. No spreadsheet migration or setup is needed. Run the
+offline checks with `node --test tests/*.test.js`.
+
+## October 2026 upgrade for older RSVP sheets
 
 1. In Google Sheets, choose **File → Make a copy** to keep a backup, then return
    to the original wedding Sheet.

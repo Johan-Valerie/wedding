@@ -1,0 +1,93 @@
+const assert = require('node:assert/strict');
+const {Sheet, createBackendFixture} = require('./helpers/rsvp-fixture');
+
+const {context, sheets, get, post} = createBackendFixture([
+  ['Ms. Alex Example', '', 'sample-id-1'],
+  ['Sam Example', 'Lee Sample', 'sample-id-2'],
+  ['Jamie Example', '', 'sample-id-3']
+]);
+const a = 'sample-id-1', b = 'sample-id-2', c = 'sample-id-3';
+sheets.Invitation.rows[1][4] = true;
+const status = id => get({action:'status', id});
+const weekend = (id, extra) => get({action:'status', weekend:'1', id, ...extra});
+const config = {spreadsheetId:'hotel-fixture',tab:'Rooming',sourceYear:2026,aliases:[]};
+const hotel = new Sheet(['Hotel']);
+hotel.appendRow(['','No','Name #1','Name #2','Extra Bed','Check In ','Check Out','Notes']);
+const day = (d, year = 2027) => new Date(Date.UTC(year, 0, d));
+hotel.appendRow(['',1,'Alex Example','Pat Example','Robin Example',day(8),day(10),'Private']);
+hotel.appendRow(['',2,'Sam Example','Lee Sample','',day(7,2026),day(12,2026)]);
+hotel.appendRow(['',3,'Alex Example','Early Arrival','',day(6),day(8)]);
+hotel.appendRow(['',4,'Alex Example','Later Stay','',day(10),day(11)]);
+hotel.appendRow(['',5,'Jamie Example','','',day(8),day(10)]);
+hotel.appendRow(['',6,'Alex Example','Prior Year','',day(8,2025),day(10,2025)]);
+let reads = 0;
+context.PropertiesService = {getScriptProperties:()=>({
+  getProperty: key => key === 'WEEKEND_ROOMS' ? JSON.stringify(config) : null
+})};
+context.SpreadsheetApp.openById = id => {
+  reads++;
+  return {getSheetByName: tab => id === 'hotel-fixture' && tab === 'Rooming' ? hotel : null,
+    getSpreadsheetTimeZone: ()=>'Asia/Bangkok'};
+};
+context.Utilities.formatDate = (d, tz, format) => format === 'yyyyMMdd'
+  ? d.toISOString().slice(0,10).replaceAll('-','') : '12 Oct 2026, 03:00';
+
+function confirm(id, guests, stay = 'provided', dinner = ['yes']) {
+  const answer = {id, attending:'yes', pax:guests.length, guests:JSON.stringify(guests),
+    diets:JSON.stringify(guests.map(()=>'none')), welcomeDinner:JSON.stringify(dinner)};
+  assert.equal(post({...answer, action:'rsvp'}).ok,true);
+  assert.equal(post({...answer, action:'details', accommodation:stay, nights:2}).ok,true);
+}
+
+assert.equal(weekend(a).found,false);
+assert.equal(post({action:'rsvp',id:a,attending:'yes',pax:1}).ok,true);
+assert.equal(weekend(a).found,false);
+confirm(a,['Alex Example']);
+confirm(b,['Sam Example','Lee Sample'],'custom',['yes','no']);
+confirm(c,['Jamie Example'],'provided',['no']);
+const key = 'Ms. Alex Example';
+assert.equal(get({action:'status',key}).invite.id,'');
+assert.equal(weekend('',{key}).rooms,undefined);
+assert.equal(weekend('invalid',{key}).found,false);
+assert.equal(status(a).rooms,undefined);
+assert.equal(reads,0);
+
+const before = JSON.stringify([sheets,hotel]);
+const personal = weekend(a,{key:'Sam Example & Lee Sample',hm:'0'});
+assert.equal(personal.invite.name,key);
+assert.equal(personal.invite.holyMatrimony,true);
+assert.deepEqual(personal.rooms,[{guests:['Alex Example'],roommates:['Pat Example','Robin Example']}]);
+assert.doesNotMatch(JSON.stringify(personal),/Sam Example|Earlier|Early Arrival|Later Stay|Prior Year|Private|sample-id|diets|wishes|requestId/);
+const pair = weekend(b,{hm:'1'});
+assert.equal(pair.invite.holyMatrimony,false);
+assert.deepEqual(pair.rooms,[{guests:['Sam Example','Lee Sample'],roommates:[]}]);
+assert.deepEqual(pair.dinnerGuests,['Sam Example']);
+assert.equal(weekend(c).dinner,false);
+assert.deepEqual(weekend(c).rooms,[{guests:['Jamie Example'],roommates:[]}]);
+assert.equal(JSON.stringify([sheets,hotel]),before);
+
+// A spelling correction is host-controlled, never inferred from a near match.
+hotel.rows[2][2] = 'Alec Example';
+assert.deepEqual(weekend(a).rooms,[]);
+config.aliases = [['Alex Example','Alec Example']];
+assert.equal(weekend(a).rooms.length,1);
+hotel.appendRow(['',7,'Alec Example','Other Guest','',day(9),day(11)]);
+assert.deepEqual(weekend(a).rooms,[]);
+hotel.rows.pop();
+sheets.Invitation.rows[3][1] = 'Alec Example';
+assert.deepEqual(weekend(a).rooms,[]);
+sheets.Invitation.rows[3][1] = 'Jamie Example';
+hotel.rows[1][2] = 'Wrong column';
+assert.deepEqual(weekend(a).rooms,[]);
+hotel.rows[1][2] = 'NAME #1';
+confirm(a,['Sam Example']);
+assert.deepEqual(weekend(a).rooms,[],'an edited RSVP never grants access to another room');
+confirm(a,['Alex Example'],'self');
+assert.equal(weekend(a).rooms,undefined);
+confirm(a,['Alex Example'],'provided');
+context.SpreadsheetApp.openById = () => {throw Error('private file inaccessible');};
+assert.deepEqual(weekend(a).rooms,[]);
+assert.equal(weekend(a).found,true);
+assert.equal(post({id:a,action:'rsvp',attending:'no'}).ok,true);
+assert.equal(weekend(a).found,false);
+console.log('Personal guide, invitation identity, party assignments and private room filtering: OK');

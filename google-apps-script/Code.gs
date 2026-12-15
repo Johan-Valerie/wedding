@@ -1460,7 +1460,7 @@ function doGet(e) {
   var p = (e && e.parameter) || {};
   try {
     if (p.action === 'wishes') return json_(getWishes_());
-    if (p.action === 'status') return json_(getStatus_(p.key, p.id));
+    if (p.action === 'status') return json_(getStatus_(p.key, p.id, p.weekend === '1'));
     if (p.action === 'features') return json_({ ok: true, dietaryChoices: dietSchemaReady_(),
                                                customArrangements: dietSchemaReady_(),
                                                welcomeDinnerRsvp: dietSchemaReady_() && welcomeDinnerSchemaReady_(),
@@ -1498,12 +1498,13 @@ function getWishes_() {
   return payload;
 }
 
-function getStatus_(rawKey, id) {
+function getStatus_(rawKey, id, weekend) {
   var key = normKey_(rawKey);
   var inv = invitationContext_(false);
   var identity = resolveInvitation_(inv, { key: rawKey, id: id });
   var invite = identity.row ? {
-    id: identity.id, name: identity.name,
+    // A name-only lookup must never turn into a link that unlocks a room.
+    id: id ? identity.id : '', name: identity.name,
     maxGuests: inv.seats[identity.row], holyMatrimony: inv.holy[identity.row],
     ritzCarltonDefault: !!inv.ritzDefault[identity.row]
   } : null;
@@ -1515,7 +1516,7 @@ function getStatus_(rawKey, id) {
   var v = sheet.getRange(row, 1, 1, HEADERS.length).getDisplayValues()[0];
   var accomCode = '';
   for (var c in ACCOM_LABELS) if (ACCOM_LABELS[c] === v[COL.ACCOM - 1]) accomCode = c;
-  return {
+  var status = {
     ok: true, found: true,
     invite: invite, requestId: v[COL.SAVE_ID - 1],
     name: v[COL.NAME - 1],
@@ -1534,6 +1535,104 @@ function getStatus_(rawKey, id) {
     arrival: v[COL.ARRIVAL - 1],
     detailsDone: v[COL.DETAILS_AT - 1] !== ''
   };
+  return weekend ? weekendStatus_(status, inv, identity.row) : status;
+}
+
+/* The guide reads the confirmed invitation in one request. Never attach room
+ * data to the invitation's regular status reply, which is cached on devices. */
+function weekendStatus_(status, inv, row) {
+  if (!status.detailsDone || status.attending !== 'Yes') return { ok: true, found: false };
+  var guide = {
+    ok: true, found: true, attending: 'Yes', detailsDone: true,
+    invite: { name: status.invite.name, holyMatrimony: status.invite.holyMatrimony,
+              ritzCarltonDefault: status.invite.ritzCarltonDefault },
+    accommodation: status.accommodation
+  };
+  var dinner = status.welcomeDinner;
+  if (dinner.length === status.pax && dinner.every(function (v) { return v === 'yes' || v === 'no'; })) {
+    guide.dinner = dinner.indexOf('yes') !== -1;
+    if (status.invite.id && guide.dinner && dinner.indexOf('no') !== -1) {
+      guide.dinnerGuests = status.guests.filter(function (_, i) { return dinner[i] === 'yes'; });
+    }
+  }
+  if (status.invite.id && !guide.invite.ritzCarltonDefault &&
+      (guide.accommodation === 'provided' || guide.accommodation === 'custom')) {
+    // A missing hotel file must not take the itinerary or the RSVP offline.
+    try { guide.rooms = weekendRooms_(inv, row, status.guests); }
+    catch (err) { guide.rooms = []; }
+  }
+  return guide;
+}
+
+function roomName_(name) {
+  return String(name || '').normalize('NFC').trim().toLowerCase()
+    .replace(/\s+/g, ' ').replace(/^(?:(?:mr|mrs|ms|miss|dr|bapak|ibu|bpk)\.? )+/, '');
+}
+
+/* The rooming sheet and any approved spelling corrections are configured in
+ * Script Properties, never in the public site or in request parameters. */
+function weekendRooms_(inv, row, guests) {
+  var config = JSON.parse(PropertiesService.getScriptProperties().getProperty('WEEKEND_ROOMS') || '{}');
+  if (!config.spreadsheetId) return [];
+  var book = SpreadsheetApp.openById(config.spreadsheetId);
+  var sheet = book.getSheetByName(config.tab);
+  if (!sheet || sheet.getLastRow() < 3) return [];
+  // Only the guest names, extra bed and dates. Room numbers and notes stay private.
+  var rows = sheet.getRange(2, 3, sheet.getLastRow() - 1, 5).getValues();
+  var headers = rows.shift().map(function (h) { return String(h).trim().toUpperCase(); });
+  if (headers.join('|') !== 'NAME #1|NAME #2|EXTRA BED|CHECK IN|CHECK OUT') return [];
+  var tz = book.getSpreadsheetTimeZone();
+  function day(value) {
+    if (Object.prototype.toString.call(value) !== '[object Date]') return NaN;
+    var stamp = Utilities.formatDate(value, tz, 'yyyyMMdd');
+    var year = Number(stamp.slice(0, 4));
+    if (year !== 2027 && year !== config.sourceYear) return NaN;
+    return Number(stamp.slice(4));
+  }
+  var rooms = rows.filter(function (r) {
+    var start = day(r[3]), end = day(r[4]);
+    return start < 110 && end > 108 && end > start;
+  }).map(function (r) {
+    return r.slice(0, 3).map(function (n) { return typeof n === 'string' ? n.trim() : ''; })
+      .filter(function (n) { return n && !/^(?:-|—|tbd|tbc|n\/?a|yes|no|extra bed)$/i.test(n); });
+  });
+  return matchWeekendRooms_(inv.names, row, guests, rooms, config.aliases || []);
+}
+
+function matchWeekendRooms_(invitations, row, guests, rooms, aliases) {
+  var corrections = Object.create(null), owners = Object.create(null), counts = Object.create(null);
+  aliases.forEach(function (pair) { corrections[roomName_(pair[0])] = roomName_(pair[1]); });
+  function key(name) {
+    var normalized = roomName_(name);
+    return corrections[normalized] || normalized;
+  }
+  // An RSVP can be edited by the guest. Only names the hosts put on the
+  // invitation may select a room. Duplicate names cannot select a room.
+  Object.keys(invitations).forEach(function (owner) {
+    invitations[owner].split(/\s+&\s+/).forEach(function (name) {
+      var k = key(name);
+      owners[k] = k in owners ? null : owner;
+    });
+  });
+  rooms.forEach(function (room) {
+    room.forEach(function (n) { var k = key(n); counts[k] = (counts[k] || 0) + 1; });
+  });
+  var confirmed = guests.map(key);
+  var result = [];
+  rooms.forEach(function (room) {
+    var allowed = room.some(function (n) {
+      var k = key(n);
+      return k && owners[k] === String(row) && counts[k] === 1 && confirmed.indexOf(k) !== -1;
+    });
+    if (!allowed) return;
+    var mine = [], others = [];
+    room.forEach(function (n) {
+      if (confirmed.indexOf(key(n)) !== -1) mine.push(n);
+      else others.push(n);
+    });
+    result.push({ guests: mine, roommates: others });
+  });
+  return result;
 }
 
 /* ═══════════════ HELPERS ═══════════════ */

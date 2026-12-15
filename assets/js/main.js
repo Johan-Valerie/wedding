@@ -39,9 +39,9 @@
   var guestKey = params.get('to') || '';
   try { guestKey = decodeURIComponent(guestKey); } catch (err) {}
 
-  function getRsvpStatus(key, id, options) {
+  function getRsvpStatus(key, id, options, weekend) {
     return fetch(API_URL + '?action=status&key=' + encodeURIComponent(key) +
-      '&id=' + encodeURIComponent(id), options).then(function (r) { return r.json(); });
+      '&id=' + encodeURIComponent(id) + (weekend ? '&weekend=1' : ''), options).then(function (r) { return r.json(); });
   }
   function hasCompletedAttendance(response) {
     return !!(response && response.found && response.detailsDone &&
@@ -66,8 +66,8 @@
       status.textContent = 'Checking your RSVP\u2026';
       retry.disabled = true;
       var controller = new AbortController();
-      var timeout = setTimeout(function () { controller.abort(); }, 15000);
-      getRsvpStatus(guestKey, invitationId, { cache: 'no-store', signal: controller.signal })
+      var timeout = setTimeout(function () { controller.abort(); }, 20000);
+      getRsvpStatus(guestKey, invitationId, { cache: 'no-store', signal: controller.signal }, true)
         .then(function (response) {
           if (!response || response.ok === false) throw new Error('status_failed');
           if (!hasCompletedAttendance(response)) {
@@ -75,10 +75,7 @@
             retry.hidden = true;
             return;
           }
-          var ceremony = !!(response.invite && response.invite.holyMatrimony === true);
-          $$('#guide-ceremony, [data-guide-ceremony]', guestGuide).forEach(function (el) { el.hidden = !ceremony; });
-          var receptionPickup = $('[data-guide-reception]', guestGuide);
-          if (receptionPickup) receptionPickup.hidden = ceremony;
+          personalizeGuide(response);
           guestGuide.hidden = false;
           access.hidden = true;
           activateGuestGuide();
@@ -93,6 +90,74 @@
     }
     retry.addEventListener('click', check);
     check();
+  }
+
+  function personalizeGuide(response) {
+    // Only the returned invitation decides the addressee and ceremony access.
+    var invite = response.invite || {};
+    var ceremony = invite.holyMatrimony === true;
+    $$('#guide-ceremony, [data-guide-ceremony]', guestGuide).forEach(function (el) { el.hidden = !ceremony; });
+    $$('[data-guide-reception]', guestGuide).forEach(function (el) { el.hidden = ceremony; });
+    if (!$('#for-you')) return; // Older cached copies still have the itinerary.
+    var name = invite.name || response.name;
+    if (name) {
+      $$('[data-guide-name]', guestGuide).forEach(function (el) { el.textContent = name; });
+      $('.guide-dedication', guestGuide).hidden = false;
+    }
+    $('#guide-friday').hidden = response.dinner === false;
+    if (response.dinnerGuests && response.dinnerGuests.length) {
+      var dinner = $('#guide-dinner-guests');
+      dinner.textContent = response.dinnerGuests.join(' & ');
+      dinner.hidden = false;
+    }
+    renderGuideStay(response);
+  }
+
+  function renderGuideStay(response) {
+    var stay = response.accommodation;
+    var rooms = invitationId && Array.isArray(response.rooms) ? response.rooms : [];
+    var ritz = (response.invite && response.invite.ritzCarltonDefault) || stay === 'ritzDefault';
+    var hotel = ritz ? 'The Ritz-Carlton, Bangkok'
+      : stay === 'provided' || (stay === 'custom' && rooms.length) ? 'Century Park Hotel Bangkok'
+      : stay === 'custom' || stay === 'upgrade' ? 'Custom arrangements'
+      : stay === 'self' ? 'Self-arranged stay' : '';
+    if (!hotel) return;
+    $('#guide-stay').hidden = false;
+    $('#guide-hotel').textContent = hotel;
+    if (ritz || stay === 'self' || stay === 'upgrade') return;
+
+    var container = $('#guide-rooms');
+    if (!rooms.length) {
+      var note = document.createElement('p');
+      note.className = 'guide-room-note';
+      note.textContent = !invitationId
+        ? 'Please use your latest invitation link to see your room details.'
+        : stay === 'custom' ? 'Please contact us about your stay.'
+        : 'Please contact us to confirm your room details.';
+      container.appendChild(note);
+      return;
+    }
+    rooms.forEach(function (room) {
+      var row = document.createElement('p');
+      row.className = 'guide-room';
+      var label = document.createElement('span');
+      label.className = 'guide-label';
+      var names = document.createElement('span');
+      names.className = 'guide-room-names';
+      if (rooms.length === 1 && room.guests.length === 1 && room.roommates.length) {
+        label.textContent = room.roommates.length === 1 ? 'Your roommate' : 'Your roommates';
+        names.textContent = room.roommates.join(' & ');
+      } else if (room.guests.length + room.roommates.length > 1) {
+        label.textContent = 'Sharing a room';
+        names.textContent = room.guests.concat(room.roommates).join(' & ');
+      } else {
+        label.textContent = 'No roommate listed';
+        names.textContent = rooms.length > 1 ? room.guests[0] : '';
+      }
+      row.appendChild(label);
+      if (names.textContent) row.appendChild(names);
+      container.appendChild(row);
+    });
   }
 
   function activateGuestGuide() {
