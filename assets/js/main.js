@@ -104,12 +104,6 @@
       $$('[data-guide-name]', guestGuide).forEach(function (el) { el.textContent = name; });
       $('.guide-dedication', guestGuide).hidden = false;
     }
-    $('#guide-friday').hidden = response.dinner === false;
-    if (response.dinnerGuests && response.dinnerGuests.length) {
-      var dinner = $('#guide-dinner-guests');
-      dinner.textContent = response.dinnerGuests.join(' & ');
-      dinner.hidden = false;
-    }
     renderGuideStay(response);
   }
 

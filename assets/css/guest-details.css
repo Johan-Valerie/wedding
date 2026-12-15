@@ -242,22 +242,14 @@ a:focus-visible, button:focus-visible { outline: 2px solid currentColor; outline
   letter-spacing: 0;
   text-transform: none;
 }
-.guide-welcome { color: var(--guide-soft); font-size: .875rem; text-wrap: balance; }
-.guide-plans { margin-top: 1.3rem; text-align: left; border-bottom: 1px solid var(--guide-line); }
-.guide-plans a {
-  display: grid;
-  gap: .2rem;
-  position: relative;
-  padding: .9rem 1.8rem .9rem 0;
-  text-decoration: none;
-  line-height: 1.38;
-  border-top: 1px solid var(--guide-line);
-  text-wrap: balance;
-}
-.guide-plans a::after { content: '↓'; position: absolute; right: .35rem; align-self: center; font-family: Georgia, serif; color: var(--guide-soft); }
-.guide-plans a:hover { background: #ffffff0d; }
-.guide-party, .guide-room-note { font-size: .875rem; color: var(--guide-soft); text-wrap: pretty; }
-.guide-stay { margin: 1.25rem auto .35rem; }
+.guide-welcome { font-size: .875rem; line-height: 1.6; text-wrap: balance; }
+.guide-welcome p + p { margin-top: .7rem; }
+.guide-signature { font: italic 400 1rem/1.2 var(--serif-light); }
+.guide-signature span { display: block; margin-top: .3rem; font: 400 1.875rem/1.25 var(--script); }
+.guide-signature i { font: 400 1em/1 var(--amp-script); }
+.guide-room-note { font-size: .875rem; color: var(--guide-soft); text-wrap: pretty; }
+.guide-stay { margin: 1rem auto .35rem; }
+.guide-stay::before { content: ''; display: block; width: 5rem; margin: 0 auto 1rem; border-top: 1px solid var(--guide-line); }
 #guide-hotel { font-size: 1.125rem; line-height: 1.3; margin-top: .3rem; text-wrap: balance; }
 .guide-room, .guide-room-note { margin-top: .8rem; }
 .guide-room { display: grid; gap: .25rem; }
@@ -450,8 +442,19 @@ a:focus-visible, button:focus-visible { outline: 2px solid currentColor; outline
   .guide-cruise .guide-note { line-height: 1.3; }
   .guide-cruise .guide-agenda li { padding-block: .25rem; }
   .guide-personal .guide-content { margin-block: .5rem; }
-  .guide-plans, .guide-stay { margin-top: .85rem; }
-  .guide-plans a { padding-block: .65rem; }
+  .guide-welcome { font-size: .8125rem; line-height: 1.5; }
+  .guide-welcome p + p { margin-top: .5rem; }
+  .guide-stay { margin-top: .65rem; }
+  .guide-stay::before { margin-bottom: .65rem; }
+  .guide-personal h2 { margin-block: 0 .5rem; }
+  .guide-room, .guide-room-note { margin-top: .5rem; }
+  .guide-personal-contact { margin-top: 0; }
+}
+
+@media (max-height: 38rem) {
+  .guide-personal { --veil: linear-gradient(#000a, #000d 55%, #000e); }
+  .guide-personal .guide-content { margin-block: 0; }
+  .guide-signature span { margin-top: .1rem; font-size: 1.625rem; }
 }
 
 @media (min-width: 64rem) {

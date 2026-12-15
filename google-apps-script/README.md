@@ -7,8 +7,8 @@ does **not** update the Google Apps Script web app.
 
 The guide reads a completed Yes RSVP using `action=status&weekend=1`. The
 Invitation tab controls the greeting and Holy Matrimony, including Saturday’s
-shuttle. The Friday summary follows the dinner replies. The full Friday
-timetable remains available for reference.
+shuttle. For You shows a welcome note and the party's stay. The Cruise and
+Wedding tabs contain the full schedules.
 
 Use the current personalized link from **Invitation** when sending updates.
 The ID in that link grants access to the party's room details. Keep these links
