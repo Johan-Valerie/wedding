@@ -13,9 +13,10 @@
   var WEDDING_DATE = new Date('2027-01-09T15:00:00+07:00');   // 3 PM, Bangkok (ICT)
   /* also written out in assets/wedding.ics, wedding-hm.ics and welcome-dinner.ics */
   var EVENTS = {
-    welcome:   { title: 'Welcome Dinner — Johan & Valerie', start: '20270108T103000Z' },   // the time only: no place, no set end
+    welcome:   { title: 'Welcome Dinner — Johan & Valerie', start: '20270108T083000Z', end: '20270108T112000Z',
+                 details: 'Registration 3:30–4:15 PM. Boarding at 4:30 PM. Please wear all white.' },
     ceremony:  { title: 'Holy Matrimony — Johan & Valerie', start: '20270109T080000Z', end: '20270109T093000Z', loc: 'La Chapelle Bangkok — Jardin de Juliet' },
-    cocktail:  { title: 'Cocktail Party — Johan & Valerie', start: '20270109T090000Z', end: '20270109T110000Z', loc: 'La Chapelle Bangkok — La Fontaine' },
+    cocktail:  { title: 'Cocktail Party — Johan & Valerie', start: '20270109T093000Z', end: '20270109T110000Z', loc: 'La Chapelle Bangkok — La Fontaine' },
     reception: { title: 'Wedding Reception — Johan & Valerie', start: '20270109T110000Z', end: '20270109T150000Z', loc: 'La Chapelle Bangkok — Saint Hall' }
   };
   var GALLERY_COUNT = 18;
@@ -74,7 +75,10 @@
             retry.hidden = true;
             return;
           }
-          $('#guide-ceremony').hidden = !(response.invite && response.invite.holyMatrimony === true);
+          var ceremony = !!(response.invite && response.invite.holyMatrimony === true);
+          $$('#guide-ceremony, [data-guide-ceremony]', guestGuide).forEach(function (el) { el.hidden = !ceremony; });
+          var receptionPickup = $('[data-guide-reception]', guestGuide);
+          if (receptionPickup) receptionPickup.hidden = ceremony;
           guestGuide.hidden = false;
           access.hidden = true;
           activateGuestGuide();
@@ -648,7 +652,7 @@
     CALENDAR_FILES.all = withHolyMatrimony ? 'assets/wedding-hm.ics' : 'assets/wedding.ics';
     $$('[data-calendar]').forEach(function (a) {
       var key = a.getAttribute('data-calendar');
-      if (!onAndroid) { if (CALENDAR_FILES[key]) a.setAttribute('href', CALENDAR_FILES[key]); return; }
+      if (!onAndroid) { if (CALENDAR_FILES[key]) a.setAttribute('href', CALENDAR_FILES[key] + '?v=20261215'); return; }
       if (key === 'all') {
         var day = (withHolyMatrimony ? ['ceremony', 'cocktail', 'reception'] : ['cocktail', 'reception'])
           .map(function (k) { return EVENTS[k]; });
@@ -657,8 +661,8 @@
             return ev.title.split(' — ')[0] + ' — ' + bangkokClock(ev.start) + ', ' + ev.loc.split(' — ')[1];
           }).join('\n'), 'La Chapelle Bangkok'));
       } else if (EVENTS[key]) {
-        var ev = EVENTS[key];   // the welcome dinner: its time only, no end and no place
-        opensApart(a, googleCalendar(ev.title, ev.start, ev.end || ev.start, '', ev.loc));
+        var ev = EVENTS[key];
+        opensApart(a, googleCalendar(ev.title, ev.start, ev.end || ev.start, ev.details, ev.loc));
       }
     });
   }
