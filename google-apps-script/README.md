@@ -10,9 +10,12 @@ Invitation tab controls the greeting and Holy Matrimony, including Saturday’s
 shuttle. For You shows a welcome note and the party's stay. The Cruise and
 Wedding tabs contain the full schedules.
 
-Use the current personalized link from **Invitation** when sending updates.
-The ID in that link grants access to the party's room details. Keep these links
-private. Name-only links still open the itinerary but omit roommates.
+In **Invitation**, use **Personalized link** (F) for the original invitation
+and **Wedding Weekend** (U) for direct access to the guide. Column U uses
+the invitation ID in S and stays blank until G shows **✅ Attending**.
+If you extend the sheet, fill down the formula in U with the other link formulas.
+Keep both links private. The ID grants access to that party's room details.
+Name-only links still open the itinerary but omit roommates.
 Roommates are never included in the regular status response or local cache.
 
 The existing Apps Script project has a **Script property** named
