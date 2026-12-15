@@ -222,9 +222,25 @@ a:focus-visible, button:focus-visible { outline: 2px solid currentColor; outline
   text-wrap: wrap;
 }
 .guide-itinerary-heading .guide-venue { margin-top: .35rem; }
-.cruise-attire { display: flex; align-items: center; gap: .55rem; }
-.guide-cruise .cruise-attire { margin-top: .35rem; font-size: .875rem; }
-.guide-cruise .swatch { width: .875rem; }
+.guide-cruise .guide-venue { text-wrap: balance; }
+.cruise-attire { display: flex; align-items: center; justify-content: center; gap: .75rem; }
+.cruise-attire strong { font: italic 500 1.55rem/1.1 var(--serif-light); }
+.cruise-attire .white {
+  flex-shrink: 0;
+  outline: 1px solid currentColor;
+  outline-offset: 2px;
+}
+.guide-cruise .cruise-attire {
+  margin-top: .75rem;
+  padding: .48rem .75rem;
+  color: var(--ink);
+  background: #faf7f1;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+.guide-cruise .white { width: 1.25rem; outline-color: #b7aea0; }
+.guide-cruise .guide-agenda { margin-top: 0; }
 
 .guide-agenda {
   padding: 0;
@@ -241,7 +257,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid currentColor; outline
 }
 .guide-agenda li + li { border-top: 1px solid var(--guide-line); }
 .guide-agenda li[hidden] + li { border-top: 0; }
-.guide-agenda-clock, .guide-shuttle dd, .guide-departures time { font-weight: 600; font-variant-numeric: lining-nums tabular-nums; }
+.guide-agenda-clock, .guide-shuttle dd, .guide-routes time { font-weight: 600; font-variant-numeric: lining-nums tabular-nums; }
 .guide-agenda-clock { font-size: .875rem; line-height: 1.5; }
 .guide-agenda-clock time { white-space: nowrap; }
 .guide-agenda h3 { font-size: 1rem; font-weight: 600; line-height: 1.3; }
@@ -303,7 +319,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid currentColor; outline
 }
 .guide-dinner-code { display: flex; align-items: center; justify-content: space-between; gap: .75rem; flex-wrap: wrap; }
 .guide-dinner-code h3 { margin-top: .25rem; font-size: 1.125rem; }
-.guide-dinner-code .cruise-attire { font: italic 400 1.25rem/1.25 var(--serif-light); }
+.guide-dinner-code .white { outline-color: var(--guide-line); }
 .guide-wedding-code { margin-bottom: .9rem; }
 .guide-attire-group + .guide-attire-group { margin-top: .9rem; padding-top: .8rem; border-top: 1px solid var(--guide-line); }
 .guide-attire-group h4 { margin: 0 0 .3rem; font-size: .6875rem; font-weight: 600; letter-spacing: .11em; text-transform: uppercase; }
@@ -324,30 +340,63 @@ a:focus-visible, button:focus-visible { outline: 2px solid currentColor; outline
   --crop: center 63%;
   --veil: linear-gradient(#000a, #000c 65%, #000b);
 }
-.guide-routes { margin-top: 1rem; text-align: left; }
-.guide-routes article { padding: .65rem 0; border-top: 1px solid var(--guide-line); }
-.guide-routes article:last-child { border-bottom: 1px solid var(--guide-line); }
-.guide-routes h3 { font-size: 1.125rem; font-weight: 600; }
-.guide-routes h3 a { font: inherit; font-variant-numeric: lining-nums; text-decoration-thickness: 1px; text-decoration-color: var(--guide-line); }
-.guide-routes h3 a:hover { text-decoration-color: currentColor; }
-.guide-transfers .guide-venue, .guide-address { text-wrap: balance; }
-.guide-departures { margin: .5rem 0 0; padding: 0; list-style: none; font-size: .875rem; }
-.guide-departures li { display: grid; grid-template-columns: 3.75rem 1fr; padding: .12rem 0; }
-.guide-address { margin-top: .25rem; color: var(--guide-soft); font-size: .875rem; font-variant-numeric: lining-nums; }
-.guide-whatsapp { display: flex; width: fit-content; margin: .2rem auto 0; }
+.guide-transfers .guide-content { max-width: 28rem; }
+.guide-routes {
+  width: 100%;
+  margin-block: 1rem .65rem;
+  table-layout: fixed;
+  border-collapse: collapse;
+  background: #100f0ed9;
+  font-size: .875rem;
+  line-height: 1.35;
+  text-align: left;
+}
+.guide-routes th, .guide-routes td {
+  border: 1px solid var(--guide-line);
+  padding: .6rem .5rem;
+  text-align: inherit;
+  text-wrap: balance;
+}
+.guide-routes thead { background: #faf7f1; color: var(--ink); }
+.guide-routes th[scope="col"] {
+  font-size: .6875rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .09em;
+  border-color: #c9c2ba;
+}
+.guide-routes thead th:first-child { width: 24%; padding-inline: .2rem; text-align: center; }
+.guide-routes th[scope="row"] { font-size: .95rem; text-align: center; }
+.guide-routes td { font-size: clamp(.8125rem, 3.5vw, .9375rem); padding-inline: .35rem; }
+.guide-routes th[scope="rowgroup"] { padding: 0; background: #ffffff14; }
+.guide-routes a {
+  display: grid;
+  gap: .18rem;
+  min-height: 2.75rem;
+  padding: .55rem .65rem;
+  text-decoration: none;
+}
+.guide-routes a:hover, .guide-routes a:focus-visible { background: #ffffff12; }
+.route-name { font: italic 500 1.125rem/1.2 var(--serif-light); font-variant-numeric: lining-nums; }
+.guide-routes em { display: block; color: var(--guide-soft); font: italic 500 .95rem/1.25 var(--serif-light); }
+.guide-addresses { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(8.25rem, 100%), 1fr)); gap: .75rem; }
+.guide-addresses a { font-weight: 600; }
+.guide-addresses p { color: var(--guide-soft); font-size: .8125rem; line-height: 1.4; font-variant-numeric: lining-nums; text-wrap: balance; }
+.guide-whatsapp { display: flex; width: fit-content; margin: .65rem auto 0; }
 
 @media (max-height: 50rem) {
   .guide-scene { padding-block: calc(var(--guide-top) + .5rem) calc(var(--guide-bottom) + .5rem); }
-  .guide-cruise .guide-agenda { margin: .5rem 0 .35rem; }
+  .guide-cruise .cruise-attire { margin-top: .45rem; padding-block: .3rem; }
+  .guide-cruise .guide-agenda { margin-bottom: .35rem; }
   .guide-cruise .guide-agenda li { padding-block: .3rem; }
   .guide-cruise .guide-agenda p { margin-top: 0; }
   .guide-pier-photo { margin-top: .45rem; }
   .guide-pier-photo img { max-height: max(5rem, 13dvh); }
   .guide-cruise .guide-pill { margin-top: .45rem; }
-  .guide-routes { margin-top: .65rem; }
-  .guide-routes article { padding: .45rem 0; }
-  .guide-departures { margin-top: .15rem; }
-  .guide-transfers .guide-pill { margin-top: .5rem; }
+  .guide-routes { margin-block: .65rem .4rem; }
+  .guide-routes th, .guide-routes td { padding-block: .35rem; }
+  .guide-routes a { padding: .35rem .5rem; }
+  .guide-whatsapp { margin-top: .35rem; }
 }
 
 @media (max-height: 43rem) {
@@ -356,6 +405,8 @@ a:focus-visible, button:focus-visible { outline: 2px solid currentColor; outline
     --guide-bottom: calc(2.875rem + env(safe-area-inset-bottom));
   }
   .guide-cruise .guide-note { line-height: 1.3; }
+  .guide-cruise .cruise-attire { padding-block: .2rem; }
+  .guide-cruise .guide-agenda li { padding-block: .25rem; }
 }
 
 @media (min-width: 64rem) {

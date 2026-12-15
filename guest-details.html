@@ -13,8 +13,8 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600&amp;family=Cormorant+Garamond:ital,wght@0,300;0,500;1,300;1,400&amp;display=swap">
   <link rel="preload" as="image" href="assets/img/cover.jpg" fetchpriority="high">
   <link rel="preload" as="font" type="font/woff2" href="assets/fonts/PinyonScript.woff2" crossorigin>
-  <link rel="stylesheet" href="assets/css/guest-details.css?v=20261215-cruise">
-  <script src="assets/js/main.js?v=20261215-cruise" defer></script>
+  <link rel="stylesheet" href="assets/css/guest-details.css?v=20261215-weekend">
+  <script src="assets/js/main.js?v=20261215-weekend" defer></script>
 </head>
 <body>
   <header class="guide-header">
@@ -64,15 +64,15 @@
           <header class="guide-itinerary-heading guide-reveal">
             <p class="guide-label"><time datetime="2027-01-08">Friday, 8 January 2027</time></p>
             <h2 id="cruise-title">Welcome Dinner</h2>
-            <p class="guide-venue">Sunset Cruise by Meridian 2</p>
-            <p class="cruise-attire"><span class="swatch white" aria-hidden="true"></span>Please wear all white.</p>
+            <p class="guide-venue">Sunset Cruise at Chao&nbsp;Praya by Meridian Cruise 2</p>
+            <p class="cruise-attire"><span class="swatch white" aria-hidden="true"></span><span>Dress Code : <strong>White</strong></span></p>
           </header>
           <ol class="guide-agenda guide-reveal" role="list">
             <li>
               <time class="guide-agenda-clock" datetime="2027-01-08T15:00:00+07:00">15:00</time>
               <div>
                 <h3>Hotel pickup</h3>
-                <p>Century Park Hotel only</p>
+                <p>Century Park Hotel</p>
               </div>
             </li>
             <li>
@@ -172,7 +172,7 @@
               <p class="guide-label">Friday, 8 January</p>
               <h3>Welcome Dinner</h3>
             </div>
-            <p class="cruise-attire"><span class="swatch white" aria-hidden="true"></span>All white</p>
+            <p class="cruise-attire"><span class="swatch white" aria-hidden="true"></span><strong>White</strong></p>
           </div>
           <div class="guide-attire-panel guide-reveal">
             <div class="guide-wedding-code">
@@ -205,30 +205,63 @@
         <div class="guide-content">
           <header class="guide-reveal">
             <h2 id="transport-title">Transportation</h2>
-            <p class="guide-venue">Hotel pickup is available only at Century Park Hotel Bangkok.</p>
-            <p class="guide-address">9 Ratchaprarop Road, Makkasan, Ratchathewi, Bangkok 10400</p>
-            <a class="guide-link guide-pill" href="https://www.google.com/maps/search/?api=1&amp;query=Century+Park+Hotel+Bangkok" target="_blank" rel="noopener">Century Park Hotel on Maps <span aria-hidden="true">&#8599;</span></a>
           </header>
-          <div class="guide-routes guide-reveal">
-            <article id="cruise-transport">
-              <p class="guide-label"><time datetime="2027-01-08">Friday, 8 January</time> &middot; Welcome Dinner</p>
-              <h3><a class="guide-link" href="#schedule" aria-label="Sunset Cruise by Meridian 2 schedule and pier photo">Sunset Cruise by Meridian 2 <span aria-hidden="true">&#8593;</span></a></h3>
-              <ul class="guide-departures" role="list">
-                <li><time datetime="2027-01-08T15:00:00+07:00">15:00</time>From the hotel to ICONSIAM</li>
-                <li><time datetime="2027-01-08T18:45:00+07:00">18:45</time>From ICONSIAM back to the hotel</li>
-              </ul>
-            </article>
-            <article>
-              <p class="guide-label"><time datetime="2027-01-09">Saturday, 9 January</time> &middot; Wedding Day</p>
-              <h3><a class="guide-link" href="#wedding" aria-label="La Chapelle Bangkok wedding schedule">La Chapelle Bangkok <span aria-hidden="true">&#8593;</span></a></h3>
-              <p class="guide-address">393 Thep Rak Road, Tha Raeng, Bang Khen, Bangkok 10220</p>
-              <ul class="guide-departures" role="list">
-                <li data-guide-ceremony hidden><time datetime="2027-01-09T14:00:00+07:00">14:00</time>Depart for Holy Matrimony</li>
-                <li><time datetime="2027-01-09T15:30:00+07:00">15:30</time>Depart for the reception only</li>
-              </ul>
-            </article>
-          </div>
+          <table class="guide-routes guide-reveal" aria-label="Shuttle departure schedule">
+            <thead>
+              <tr><th scope="col">Departs</th><th scope="col">From</th><th scope="col">To</th></tr>
+            </thead>
+            <tbody id="cruise-transport">
+              <tr>
+                <th scope="rowgroup" colspan="3">
+                  <a href="#schedule">
+                    <span class="guide-label"><time datetime="2027-01-08">Friday, 8 January</time> &middot; Welcome Dinner <span aria-hidden="true">&#8593;</span></span>
+                    <span class="route-name">Sunset Cruise at Chao&nbsp;Praya by Meridian Cruise 2</span>
+                  </a>
+                </th>
+              </tr>
+              <tr>
+                <th scope="row"><time datetime="2027-01-08T15:00:00+07:00">15:00</time></th>
+                <td>Century Park Hotel</td>
+                <td>ICONSIAM</td>
+              </tr>
+              <tr>
+                <th scope="row"><time datetime="2027-01-08T18:45:00+07:00">18:45</time></th>
+                <td>ICONSIAM</td>
+                <td>Century Park Hotel</td>
+              </tr>
+            </tbody>
+            <tbody>
+              <tr>
+                <th scope="rowgroup" colspan="3">
+                  <a href="#wedding">
+                    <span class="guide-label"><time datetime="2027-01-09">Saturday, 9 January</time> &middot; Wedding Day <span aria-hidden="true">&#8593;</span></span>
+                    <span class="route-name">La Chapelle Bangkok</span>
+                  </a>
+                </th>
+              </tr>
+              <tr data-guide-ceremony hidden>
+                <th scope="row"><time datetime="2027-01-09T14:00:00+07:00">14:00</time></th>
+                <td>Century Park Hotel</td>
+                <td>La Chapelle <em>Holy Matrimony</em></td>
+              </tr>
+              <tr>
+                <th scope="row"><time datetime="2027-01-09T15:30:00+07:00">15:30</time></th>
+                <td>Century Park Hotel</td>
+                <td>La Chapelle <em>Reception only</em></td>
+              </tr>
+            </tbody>
+          </table>
           <footer class="guide-reveal">
+            <div class="guide-addresses">
+              <div>
+                <a class="guide-link" href="https://www.google.com/maps/search/?api=1&amp;query=Century+Park+Hotel+Bangkok" target="_blank" rel="noopener" aria-label="Century Park Hotel on Maps">Century Park Hotel <span aria-hidden="true">&#8599;</span></a>
+                <p>9 Ratchaprarop Road, Makkasan, Ratchathewi, Bangkok 10400</p>
+              </div>
+              <div>
+                <a class="guide-link" href="https://maps.app.goo.gl/wJNkqQa7CohiGJSt9" target="_blank" rel="noopener" aria-label="La Chapelle Bangkok on Maps">La Chapelle Bangkok <span aria-hidden="true">&#8599;</span></a>
+                <p>393 Thep Rak Road, Tha Raeng, Bang Khen, Bangkok 10220</p>
+              </div>
+            </div>
             <a class="guide-link guide-whatsapp" href="https://wa.me/6281216668858" target="_blank" rel="noopener">Questions? Contact us on WhatsApp <span aria-hidden="true">&#8599;</span></a>
           </footer>
         </div>

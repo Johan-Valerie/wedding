@@ -668,6 +668,17 @@ h3.serif{ font-size:22px; line-height:1.2; }
 #events .events-actions{ margin-top:28px; }
 /* the welcome dinner's page: the events page's veil over the video */
 #welcome .section-scrim{ background:linear-gradient(rgba(0,0,0,.62) 0%, rgba(0,0,0,.72) 100%); }
+#welcome .cruise-attire{
+  margin:18px auto 0; padding:8px 12px;
+  background:#faf7f1; color:var(--ink);
+  font-size:16px; font-weight:600; line-height:1.25;
+}
+#welcome .cruise-attire::before{
+  content:""; display:inline-block; width:20px; height:20px;
+  margin-right:12px; vertical-align:-4px; border-radius:50%;
+  background:white; outline:1px solid #b7aea0; outline-offset:2px;
+}
+#welcome .cruise-attire strong{ color:inherit; font:italic 500 25px/1.1 var(--serif-light); }
 #welcome .pill-row{ grid-template-columns:140px; }   /* its one button, centred */
 /* The engagement's pill, sized down for a pair: one size in every layout,
    and both buttons the same width, so each card ends in a matched pair
