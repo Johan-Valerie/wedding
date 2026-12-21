@@ -147,7 +147,8 @@ var SAVE_LOG_HEADERS = ['Time (WIB)', 'Action', 'Name on link', 'Invitation ID',
    that opens WhatsApp with it typed out. Both are formulas down the tab, so
    they follow the row as it is typed, and both columns are found by their
    header, like Link names. {name}, {seats} and {link} come from the row; a
-   line starting {holy} is there only when Holy Matrimony is ticked. */
+   line starting {holy} is there only when Holy Matrimony is ticked.
+   {weekend} appears only with the completed RSVP's Wedding Weekend link. */
 var MESSAGE_HEADER = 'WhatsApp message';
 var SEND_HEADER    = 'Send on WhatsApp';
 var INVITE_MESSAGE = [
@@ -162,9 +163,15 @@ var INVITE_MESSAGE = [
   '*EMANUELLA VALERIE DIDY*',
   '',
   '',
+  '*FRIDAY, 8 JANUARY 2027*',
+  'Welcome Dinner',
+  '3:30–4:15 PM — Registration',
+  '4:30 PM — Boarding',
+  'Dress Code — *All White*',
+  '',
   '*SATURDAY, 9 JANUARY 2027*',
   '{holy}3:00 PM — Holy Matrimony',
-  '4:00 PM — Cocktail Party',
+  '4:30 PM — Cocktail Party',
   '6:00 PM — Wedding Reception',
   '📍 La Chapelle Bangkok, Thailand',
   '',
@@ -179,6 +186,7 @@ var INVITE_MESSAGE = [
   'Please view your invitation and complete your RSVP by *9 December 2026* through the link below:',
   '{link}',
   '',
+  '{weekend}*Your Wedding Weekend details*',
   'We look forward to celebrating this special day with you.',
   '',
   'With love,',
@@ -614,7 +622,8 @@ function writeMessageFormulas_(s, n, key) {
   var digits = 'REGEXREPLACE(' + col_(ICOL.PHONE) + '{r}&"","[^0-9]","")';
   var phone = 'IF(LEFT(' + digits + ',2)="00",MID(' + digits + ',3,30)' +
               ',IF(LEFT(' + digits + ',1)="0","62"&MID(' + digits + ',2,30),' + digits + '))';
-  var message = messageFormula_(key);
+  var headers = s.getRange(1, 1, 1, s.getLastColumn()).getValues()[0];
+  var message = messageFormula_(key, headers.indexOf('Wedding Weekend') + 1);
   var send = '=IF(B{r}="","",HYPERLINK("https://wa.me/"&' + phone + '&"?text="&ENCODEURL(' +
              col_(msgCol) + '{r}),"' + SEND_HEADER + '"))';
   var M = [], S = [];
@@ -629,13 +638,21 @@ function writeMessageFormulas_(s, n, key) {
 }
 
 /** INVITE_MESSAGE as one formula: its text, the row's values, CHAR(10) between lines. */
-function messageFormula_(key) {
+function messageFormula_(key, weekendCol) {
   var seats = 'IF(D{r}="",2,D{r})';
   var pieces = [];
   INVITE_MESSAGE.forEach(function (line, i) {
     var more = i < INVITE_MESSAGE.length - 1;
     if (line.indexOf('{holy}') === 0) {
       pieces.push('IF(E{r}=TRUE,' + literal_(line.slice(6)) + (more ? '&CHAR(10)' : '') + ',"")');
+      return;
+    }
+    if (line.indexOf('{weekend}') === 0) {
+      if (weekendCol) {
+        var guide = col_(weekendCol) + '{r}';
+        pieces.push('IF(' + guide + '="","",' + literal_(line.slice(9)) +
+          '&CHAR(10)&' + guide + '&CHAR(10)&CHAR(10))');
+      }
       return;
     }
     line.split(/(\{name\}|\{seats\}|\{link\})/).forEach(function (part) {

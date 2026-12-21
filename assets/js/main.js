@@ -1154,19 +1154,16 @@
   }
   function syncGuestGuideLinks(response, fallbackKey) {
     var nav = $('#guest-guide-nav');
-    var button = $('#details-done [data-guest-guide-link]');
-    if (!nav && !button) return;
-    var search = new URLSearchParams(window.location.search);
+    // Match the sheet's ID-only guide link. Older invitations have just a name.
+    var search = new URLSearchParams();
     if (invitationId) search.set('id', invitationId);
-    if (!search.get('to') && !invitationId && fallbackKey) search.set('to', fallbackKey);
+    else if (params.get('to') || fallbackKey) search.set('to', params.get('to') || fallbackKey);
     var available = hasCompletedAttendance(response) && !!(search.get('to') || search.get('id'));
-    if (available) {
-      $$('[data-guest-guide-link]').forEach(function (link) {
-        link.href = 'guest-details.html?' + search.toString();
-      });
-    }
     if (nav) nav.hidden = !available;
-    if (button) button.hidden = !available;
+    $$('[data-guest-guide-link]').forEach(function (link) {
+      link.hidden = !available;
+      link.href = available ? 'guest-details.html?' + search.toString() : 'guest-details.html';
+    });
   }
   function rememberResponse(fields) {
     responseData = responseData || { ok: true, found: true, detailsDone: false };

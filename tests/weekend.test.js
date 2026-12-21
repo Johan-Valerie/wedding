@@ -105,4 +105,25 @@ assert.deepEqual(weekend(a).rooms,[]);
 assert.equal(weekend(a).found,true);
 assert.equal(post({id:a,action:'rsvp',attending:'no'}).ok,true);
 assert.equal(weekend(a).found,false);
+// Refreshing older invitation sheets must also work without a guide column.
+{
+  const fixture = createBackendFixture();
+  const sheet = fixture.sheets.Invitation;
+  const refresh = () => fixture.context.writeInvitationFormulas_(sheet);
+  const message = row => sheet.rows[row - 1][sheet.rows[0].indexOf('WhatsApp message')];
+  refresh();
+  assert.ok(!message(2).includes('Your Wedding Weekend details'));
+  sheet.rows[0][20] = 'Wedding Weekend';
+  refresh();
+  for (const row of [2, 3]) {
+    const value = message(row);
+    assert.ok(value.includes('3:30–4:15 PM — Registration'));
+    assert.ok(value.includes('4:30 PM — Boarding'));
+    assert.ok(value.includes('Dress Code — *All White*'));
+    assert.ok(value.includes('4:30 PM — Cocktail Party'));
+    assert.ok(value.includes('IF(E' + row + '=TRUE,"3:00 PM — Holy Matrimony"'));
+    assert.ok(value.includes('IF(U' + row + '="","","*Your Wedding Weekend details*"&CHAR(10)&U' + row + '&'));
+    assert.ok(value.includes('&F' + row + '&'));
+  }
+}
 console.log('Personal guide, invitation identity, party assignments and private room filtering: OK');

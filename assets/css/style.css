@@ -676,7 +676,9 @@ h3.serif{ font-size:22px; line-height:1.2; }
   margin:0 9px 0 6px; vertical-align:-1px; border-radius:50%;
   background:white; outline:1px solid rgba(255,255,255,.34); outline-offset:2px;
 }
-#welcome .pill-row{ grid-template-columns:140px; }   /* its one button, centred */
+/* Keep the calendar centred before RSVP. Wrap the pair on narrow phones. */
+#welcome .pill-row{ display:flex; width:100%; flex-wrap:wrap; }
+#welcome .pill{ width:140px; }
 /* The engagement's pill, sized down for a pair: one size in every layout,
    and both buttons the same width, so each card ends in a matched pair
    rather than a big and a small button. 140px holds ADD TO CALENDAR
