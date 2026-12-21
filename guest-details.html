@@ -15,13 +15,23 @@
       if (!params.get('id') && !params.get('to')) return;
       document.documentElement.classList.add('guide-loading');
       document.querySelector('meta[name="theme-color"]').content = '#0c0908';
+
+      // Read the browser's choice before the first frame. No guest data is stored.
+      function syncLogoMotion() {
+        var enabled = false;
+        try { enabled = localStorage.getItem('jv-weekend-logo-motion') === 'on'; } catch (err) {}
+        document.documentElement.classList.toggle('allow-logo-motion', enabled);
+      }
+      syncLogoMotion();
+      window.addEventListener('storage', syncLogoMotion);
+      window.addEventListener('pageshow', syncLogoMotion);
     })();
   </script>
   <link rel="preconnect" href="https://script.google.com" crossorigin>
   <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
   <script src="assets/js/main.js?v=weekend-fade-1" async data-guest-guide fetchpriority="high" onerror="document.documentElement.classList.remove('guide-loading')"></script>
   <link rel="preload" as="image" href="assets/img/monogram.webp" fetchpriority="high">
-  <link rel="stylesheet" href="assets/css/guest-details.css?v=weekend-spin-2">
+  <link rel="stylesheet" href="assets/css/guest-details.css?v=weekend-motion-1">
   <link rel="preload" as="image" href="assets/img/weekend/cover-194.webp" fetchpriority="high">
   <link rel="preload" as="image" href="assets/img/weekend/garden-341.webp" media="(min-width: 64rem)">
   <link rel="preload" as="font" type="font/woff2" href="assets/fonts/PinyonScript.woff2" crossorigin>

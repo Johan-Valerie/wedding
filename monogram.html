@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en" class="guide-open">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0c0908">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <title>Logo animations | Wedding Weekend</title>
+  <link rel="icon" href="assets/img/favicon.png">
+  <link rel="stylesheet" href="assets/css/guest-details.css?v=weekend-motion-1">
+  <style>
+    .guide-open, .guide-open body { height: auto; overflow: visible; background: #0c0908; }
+    body {
+      min-height: 100vh;
+      min-height: 100svh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: calc(22px + env(safe-area-inset-top)) 1.5rem calc(1.75rem + env(safe-area-inset-bottom));
+      text-align: center;
+    }
+    header { padding: .75rem 2.75rem; }
+    main { margin: auto; padding: 2rem 0; max-width: 21rem; }
+    main .guide-loader { position: static; height: 6rem; pointer-events: none; }
+    h1 { font-size: clamp(1.8rem, 7vw, 2.25rem); margin: 1.5rem 0 1rem; }
+    p { color: var(--guide-soft); text-wrap: balance; }
+    #choice {
+      background: var(--cream);
+      color: var(--ink);
+      padding: .75rem 1.75rem;
+      min-height: 48px;
+      border: none;
+      border-radius: 100px;
+      font: inherit;
+      cursor: pointer;
+      margin: 1.75rem 0 1rem;
+    }
+    #status { font-size: .9rem; min-height: 3.1em; color: #c8bfb7; }
+    footer { font: 2rem/1.35 var(--script); }
+    @media (max-height: 40rem) {
+      main { padding: 1rem 0; }
+      main .guide-loader { height: 5rem; }
+      h1 { margin: .75rem 0; }
+      #choice { margin: 1.25rem 0 .75rem; }
+    }
+  </style>
+</head>
+<body>
+  <header class="guide-label">Wedding Weekend</header>
+  <button class="guide-toggle" type="button" aria-label="Turn the menu logo" aria-pressed="false">
+    <img src="assets/img/monogram.webp" alt="" width="31" height="31">
+  </button>
+  <main class="guide-loading">
+    <div class="guide-loader" aria-hidden="true">
+      <img src="assets/img/monogram.webp" alt="" width="240" height="222">
+    </div>
+    <h1>Logo animations</h1>
+    <p id="motion"></p>
+    <button id="choice" type="button" hidden>Enable both logos</button>
+    <p id="status" role="status"></p>
+  </main>
+  <footer>Johan &amp; Valerie</footer>
+  <script>
+    (function () {
+      var key = 'jv-weekend-logo-motion';
+      var root = document.documentElement;
+      var menu = document.querySelector('.guide-toggle');
+      var choice = document.getElementById('choice');
+      var status = document.getElementById('status');
+      var motion = document.getElementById('motion');
+      var reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+      var enabled = false;
+
+      function showPreference() {
+        try { enabled = localStorage.getItem(key) === 'on'; } catch (err) { enabled = false; }
+        root.classList.toggle('allow-logo-motion', enabled);
+        motion.textContent = reduced.matches && !enabled
+          ? 'This browser requests reduced motion. You can animate both logos without changing your device settings.'
+          : 'The center logo spins while the guide loads. Tap the logo at the top right to see it turn 45°.';
+        choice.hidden = false;
+        choice.textContent = enabled ? 'Use device setting' : 'Enable both logos';
+        status.textContent = enabled
+          ? 'Saved. Reopen your personal Wedding Weekend link in this browser.'
+          : reduced.matches ? 'Only this browser will remember your choice.'
+          : 'Your device already allows animations. You can keep them on for both logos.';
+      }
+      choice.addEventListener('click', function () {
+        try {
+          if (enabled) localStorage.removeItem(key);
+          else localStorage.setItem(key, 'on');
+          showPreference();
+        } catch (err) {
+          status.textContent = 'This browser couldn’t save your choice. Try opening this page in a regular Safari tab.';
+        }
+      });
+      menu.addEventListener('click', function () {
+        var turned = root.classList.toggle('guide-menu-open');
+        menu.setAttribute('aria-pressed', String(turned));
+      });
+      window.addEventListener('storage', showPreference);
+      window.addEventListener('pageshow', showPreference);
+      if (reduced.addEventListener) reduced.addEventListener('change', showPreference);
+      showPreference();
+    })();
+  </script>
+</body>
+</html>
