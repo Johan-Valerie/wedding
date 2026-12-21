@@ -11,16 +11,29 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600&amp;family=Cormorant+Garamond:ital,wght@0,300;0,500;1,300;1,400&amp;display=swap">
-  <link rel="preload" as="image" href="assets/img/cover.jpg" fetchpriority="high">
+  <link rel="preload" as="image" href="assets/img/weekend/cover-194.webp" fetchpriority="high">
   <link rel="preload" as="font" type="font/woff2" href="assets/fonts/PinyonScript.woff2" crossorigin>
-  <link rel="stylesheet" href="assets/css/guest-details.css?v=20261215-welcome">
+  <link rel="stylesheet" href="assets/css/guest-details.css?v=weekend-dec2-menu">
   <script src="assets/js/main.js?v=20261215-welcome" defer></script>
 </head>
 <body>
   <header class="guide-header">
     <p class="couple">Johan &amp; Valerie</p>
-    <a class="guide-home" href="#weekend" aria-label="Wedding Weekend cover"><img src="assets/img/monogram.webp" alt="" width="31" height="31"></a>
-    <a id="guide-invitation-link" class="guide-back" href="index.html"><span aria-hidden="true">&larr;</span> Back to invitation</a>
+    <button class="guide-toggle" type="button" aria-label="Menu" aria-expanded="false" aria-controls="guide-menu">
+      <img src="assets/img/monogram.webp" alt="" width="31" height="31">
+    </button>
+    <nav id="guide-menu" aria-label="Wedding Weekend">
+      <ul>
+        <li><a href="#weekend">Home</a></li>
+        <li><a href="#for-you">For You</a></li>
+        <li><a href="#schedule">Welcome Dinner</a></li>
+        <li><a href="#wedding">Wedding Day</a></li>
+        <li><a href="#dress-code">Dress Code</a></li>
+        <li><a href="#transportation">Transportation</a></li>
+      </ul>
+      <a id="guide-invitation-link" class="guide-back" href="index.html"><span aria-hidden="true">&larr;</span> Back to invitation</a>
+      <p class="guide-hint">Select one of the menus above to navigate.</p>
+    </nav>
   </header>
 
   <main>
@@ -39,14 +52,6 @@
         </div>
       </div>
 
-      <nav class="guide-nav" aria-label="Wedding weekend">
-        <a href="#for-you">For You</a>
-        <a href="#schedule">Cruise</a>
-        <a href="#wedding">Wedding</a>
-        <a href="#dress-code">Dress Code</a>
-        <a href="#transportation">Transport</a>
-      </nav>
-
       <section class="guide-scene guide-hero" id="weekend" aria-labelledby="guide-title">
         <div class="guide-content">
           <h1 class="guide-label guide-reveal" id="guide-title" tabindex="-1">Wedding Weekend</h1>
@@ -57,7 +62,7 @@
           </div>
           <p class="guide-hero-date guide-reveal">8&ndash;9 January 2027 <em>Bangkok, Thailand</em></p>
           <p class="guide-dedication guide-reveal" hidden>For <span data-guide-name></span></p>
-          <a class="guide-scroll guide-reveal" href="#for-you" aria-label="Scroll to your weekend details">Scroll <span aria-hidden="true"></span></a>
+          <a class="guide-scroll guide-reveal" href="#for-you" aria-label="Scroll to your weekend details"><span>Scroll</span><i aria-hidden="true"></i></a>
         </div>
       </section>
 
@@ -293,5 +298,28 @@
       </section>
     </div>
   </main>
+  <script>
+    (function () {
+      var toggle = document.querySelector('.guide-toggle');
+      var menu = document.getElementById('guide-menu');
+      var main = document.querySelector('main');
+      function setOpen(open) {
+        document.documentElement.classList.toggle('guide-menu-open', open);
+        toggle.setAttribute('aria-expanded', String(open));
+        main.inert = open;
+        menu.inert = !open;
+        if (!open) toggle.focus({ preventScroll: true });
+      }
+      toggle.addEventListener('click', function () {
+        setOpen(toggle.getAttribute('aria-expanded') !== 'true');
+      });
+      menu.addEventListener('click', function (event) {
+        if (main.inert && event.target.closest('a')) setOpen(false);
+      });
+      document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape' && main.inert) setOpen(false);
+      });
+    })();
+  </script>
 </body>
 </html>

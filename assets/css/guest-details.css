@@ -41,8 +41,8 @@
   --script: "JV Ampersand", "Pinyon Script", cursive;
   --amp-script: "JV Ampersand Script", "JV Ampersand", "Playfair Display", Georgia, serif;
   --guide-column: 100%;
-  --guide-top: calc(3.5rem + env(safe-area-inset-top));
-  --guide-bottom: calc(3.25rem + env(safe-area-inset-bottom));
+  --guide-top: calc(4rem + env(safe-area-inset-top));
+  --guide-edge: max(1.5rem, env(safe-area-inset-bottom));
   --guide-white: #fff;
   --guide-soft: #ffffffd9;
   --guide-line: rgba(255, 255, 255, .34);
@@ -70,8 +70,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid currentColor; outline
 }
 
 .couple { font-size: clamp(1rem, 3vw, 1.35rem); line-height: 1.2; }
-.guide-home { display: none; width: 2.75rem; height: 2.75rem; place-items: center; }
-.guide-home img { display: block; width: 31px; height: 31px; object-fit: contain; }
+.guide-toggle, #guide-menu ul, .guide-hint { display: none; }
 .guide-back, .guide-link { display: inline-flex; align-items: center; justify-content: center; gap: .45rem; min-height: 2.75rem; font-size: .875rem; text-underline-offset: .25em; }
 
 .guide-access {
@@ -94,48 +93,64 @@ a:focus-visible, button:focus-visible { outline: 2px solid currentColor; outline
 .guide-open::-webkit-scrollbar { display: none; }
 .guide-open body { background: #000; color: var(--guide-white); }
 .guide-open main { width: var(--guide-column); margin-inline-start: auto; }
-.guide-open .guide-header {
-  position: fixed;
-  z-index: 2;
-  inset: 0 0 auto auto;
-  width: var(--guide-column);
-  max-width: none;
-  background: linear-gradient(#000b, #0005);
-}
+.guide-open .guide-header { display: contents; }
 .guide-open .couple { display: none; }
-.guide-open .guide-home { display: grid; }
-
 .guide-side { display: none; }
 
-.guide-nav {
-  display: grid;
-  grid-template-columns: 1fr .9fr 1.1fr 1.3fr 1.15fr;
-  align-items: stretch;
+/* As on the invitation, the monogram turns to open the full-screen menu.
+   Until RSVP access is confirmed, the header just links back to the invitation. */
+.guide-open .guide-toggle {
   position: fixed;
   z-index: 2;
-  inset: auto 0 0 auto;
-  width: var(--guide-column);
-  min-height: var(--guide-bottom);
-  padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
-  background: rgba(12, 9, 8, .94);
-  border-top: 1px solid var(--guide-line);
-}
-
-.guide-nav a {
+  top: calc(22px + env(safe-area-inset-top));
+  right: calc(22px + env(safe-area-inset-right));
+  width: 42px;
+  height: 42px;
   display: grid;
   place-items: center;
-  padding: .25rem .15rem;
-  min-height: 2.75rem;
-  text-align: center;
-  overflow-wrap: anywhere;
-  font-size: clamp(.6875rem, 3vw, .875rem);
-  line-height: 1.2;
-  text-decoration: none;
-  text-underline-offset: .35em;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
 }
-.guide-nav a + a { border-left: 1px solid #ffffff20; }
-.guide-nav a:hover, .guide-nav a:focus-visible { background: #ffffff16; text-decoration: underline; }
-.guide-nav a:focus-visible { outline-offset: -4px; }
+.guide-toggle img { display: block; object-fit: contain; filter: drop-shadow(0 1px 1px #000) drop-shadow(0 0 4px #000a); }
+.guide-menu-open .guide-toggle img { transform: rotate(45deg); }
+.guide-open #guide-menu {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: calc(var(--guide-top) + 1rem) 1rem calc(5rem + env(safe-area-inset-bottom));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: rgba(12, 9, 8, .94);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  text-align: center;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.guide-menu-open { overflow: hidden; }
+.guide-menu-open #guide-menu { opacity: 1; visibility: visible; pointer-events: auto; }
+.guide-open #guide-menu ul { display: block; list-style: none; margin: auto 0 0; padding: 0; }
+.guide-open #guide-menu a {
+  display: block;
+  padding: 7px 1rem;
+  font: 400 1.4375rem/1.35 var(--display);
+  text-decoration: none;
+}
+.guide-open #guide-menu a:hover { opacity: .6; }
+.guide-open .guide-back span { display: none; }
+.guide-open .guide-hint {
+  display: block;
+  margin: 2rem 0 auto;
+  color: rgba(255, 255, 255, .6);
+  font: 300 .75rem/1.4 var(--serif-light);
+}
 
 .guide-scene {
   --veil: linear-gradient(rgba(0, 0, 0, .62), rgba(0, 0, 0, .72));
@@ -144,7 +159,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid currentColor; outline
   place-items: center;
   min-height: 100vh;
   min-height: 100dvh;
-  padding: calc(var(--guide-top) + 1rem) max(1.25rem, env(safe-area-inset-right)) calc(var(--guide-bottom) + 1rem) max(1.25rem, env(safe-area-inset-left));
+  padding: calc(var(--guide-top) + 1rem) max(1.25rem, env(safe-area-inset-right)) var(--guide-edge) max(1.25rem, env(safe-area-inset-left));
   background-color: #292929;
   background-image: var(--veil), var(--photo);
   background-position: center, var(--crop, center);
@@ -152,7 +167,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid currentColor; outline
   background-repeat: no-repeat;
 }
 .guide-content { width: 100%; max-width: 25rem; text-align: center; overflow-wrap: anywhere; }
-.guide-content a { scroll-margin-block: var(--guide-top) var(--guide-bottom); }
+.guide-content a { scroll-margin-block: var(--guide-top) var(--guide-edge); }
 .guide-content h2 { font-size: clamp(1.4375rem, 6.3vw, 1.6875rem); font-weight: 600; letter-spacing: .06em; line-height: 1.2; text-transform: uppercase; text-wrap: balance; }
 .guide-label { color: var(--guide-soft); font-size: .6875rem; font-weight: 600; letter-spacing: .15em; line-height: 1.5; text-transform: uppercase; font-variant-numeric: lining-nums; }
 .guide-label + h2 { margin-top: .5rem; }
@@ -175,10 +190,15 @@ a:focus-visible, button:focus-visible { outline: 2px solid currentColor; outline
 .guide-pill:hover { background: rgba(255, 255, 255, .42); }
 
 .guide-hero {
-  --photo: url('../img/cover.jpg');
-  --crop: 50% 30%;
-  --veil: linear-gradient(180deg, #0005, #0002 30%, #0003 43%, #000a 66%, #000e);
+  --photo: url('../img/weekend/cover-194.webp');
+  --crop: center bottom;
+  --veil: linear-gradient(#0003, #0001 27%, #0002 42%, #000a 62%, #000d);
+  background-size: cover, max(100%, 80dvh) auto;
   align-items: end;
+  padding-bottom: max(34px, env(safe-area-inset-bottom));
+}
+@media (min-aspect-ratio: 4/5) and (max-width: 63.99rem) {
+  .guide-hero { --crop: center 66%; }
 }
 .guide-hero h1 { color: var(--guide-white); font-size: .8125rem; }
 .guide-hero-names {
@@ -210,31 +230,30 @@ a:focus-visible, button:focus-visible { outline: 2px solid currentColor; outline
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: .4rem;
-  margin-top: .8rem;
-  min-height: 2.75rem;
-  padding: 0 .7rem;
-  color: var(--guide-soft);
-  font-size: .59375rem;
-  letter-spacing: .27em;
+  gap: 10px;
+  margin-top: 1rem;
+  min-width: 2.75rem;
+  color: rgba(255, 255, 255, .6);
+  font-size: 9px;
+  line-height: 1;
+  letter-spacing: 3px;
   text-transform: uppercase;
   text-decoration: none;
 }
-.guide-scroll span { width: 1px; height: 1.125rem; background: currentColor; }
+.guide-scroll span { writing-mode: vertical-rl; }
+.guide-scroll i { width: 1px; height: 34px; background: currentColor; }
 
 .guide-personal {
-  --photo: url('../img/2.jpg');
-  --crop: center bottom;
-  --veil: linear-gradient(#0003, #0004 18%, #000b 39%, #000e);
+  --photo: url('../img/weekend/welcome-68.webp');
+  --crop: 63% 48%;
+  --veil: linear-gradient(#0003, #0003 18%, #000b 39%, #000e);
   align-items: end;
 }
-@media (max-aspect-ratio: 4/5), (min-width: 64rem) and (min-height: 43rem) {
-  .guide-personal { background-size: cover, auto 130%; }
+/* Keep both smiles above the greeting in the narrow portrait column. */
+@media (max-aspect-ratio: 3/4), (min-width: 64rem) and (min-height: 47rem) {
+  .guide-personal { --crop: 63% bottom; background-size: cover, auto 118%; }
 }
-@media (max-height: 46rem) {
-  .guide-personal { --veil: linear-gradient(#0008, #000b 36%, #000e); }
-}
-.guide-personal .guide-content { max-width: 23rem; margin-block: 1.5rem min(5dvh, 3rem); }
+.guide-personal .guide-content { max-width: 23rem; margin-bottom: clamp(0rem, 12dvh - 5.75rem, 2.25rem); }
 .guide-dear { font: italic 400 1.1rem/1.2 var(--serif-light); color: var(--guide-soft); }
 .guide-personal h2 {
   margin: .2rem auto .7rem;
@@ -256,8 +275,18 @@ a:focus-visible, button:focus-visible { outline: 2px solid currentColor; outline
 .guide-room-names { font: italic 500 1.4rem/1.2 var(--serif-light); text-wrap: balance; }
 .guide-personal-contact { font-size: .8125rem; color: var(--guide-soft); margin-top: .5rem; }
 
-.guide-cruise { --photo: url('../img/story.jpg'); }
-.guide-wedding { --photo: url('../img/events.jpg'); }
+.guide-cruise {
+  --photo: url('../img/weekend/cruise-314.webp');
+  --crop: 72% 23%;
+  --veil: linear-gradient(#0006, #000b 17%, #0004 32%, #0007 49%, #000c 64%, #0007);
+}
+@media (min-width: 43rem) {
+  .guide-cruise { --crop: left 22%; background-size: cover, max(137%, 67dvh) auto; }
+}
+.guide-wedding {
+  --photo: url('../img/weekend/chapel-257.webp');
+  --veil: linear-gradient(#0004, #0009 25%, #0007 65%, #000b 75%, #0006);
+}
 .guide-itinerary { max-width: 28rem; text-align: left; }
 .guide-itinerary-heading h2 {
   font-size: clamp(1.85rem, 7vw, 2.5rem);
@@ -344,7 +373,11 @@ a:focus-visible, button:focus-visible { outline: 2px solid currentColor; outline
 .guide-shuttle dt { font-size: .8125rem; line-height: 1.3; }
 .guide-shuttle dd { margin: .1rem 0 0; font-size: 1rem; }
 
-.guide-attire { --photo: url('../img/verse.jpg'); --crop: center 64%; }
+.guide-attire {
+  --photo: url('../img/weekend/attire-170.webp');
+  --crop: 52% 75%;
+  --veil: linear-gradient(#0006, #000a 25%, #0008 70%, #0005);
+}
 .dress-theme { margin-top: .35rem; font: italic 400 1.4rem/1.2 var(--serif-light); }
 .guide-attire-panel {
   margin-top: 1rem;
@@ -372,9 +405,9 @@ a:focus-visible, button:focus-visible { outline: 2px solid currentColor; outline
 .black { background: #141414; border-color: rgba(255, 255, 255, .75); }
 
 .guide-transfers {
-  --photo: url('../img/closing.jpg');
-  --crop: center 63%;
-  --veil: linear-gradient(#000a, #000c 65%, #000b);
+  --photo: url('../img/weekend/transport-387.webp');
+  --crop: 46% 70%;
+  --veil: linear-gradient(#0004, #000a 21%, #000c 71%, #0006 85%, #0009);
 }
 .guide-transfers .guide-content { max-width: 28rem; }
 .guide-routes {
@@ -421,7 +454,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid currentColor; outline
 .guide-whatsapp { display: flex; width: fit-content; margin: .65rem auto 0; }
 
 @media (max-height: 50rem) {
-  .guide-scene { padding-block: calc(var(--guide-top) + .5rem) calc(var(--guide-bottom) + .5rem); }
+  .guide-scene { padding-top: calc(var(--guide-top) + .5rem); }
   .guide-cruise .guide-agenda { margin-block: .45rem .35rem; }
   .guide-cruise .guide-agenda li { padding-block: .3rem; }
   .guide-cruise .guide-agenda p { margin-top: 0; }
@@ -434,14 +467,23 @@ a:focus-visible, button:focus-visible { outline: 2px solid currentColor; outline
   .guide-whatsapp { margin-top: .35rem; }
 }
 
-@media (max-height: 43rem) {
-  :root {
-    --guide-top: calc(2.875rem + env(safe-area-inset-top));
-    --guide-bottom: calc(2.875rem + env(safe-area-inset-bottom));
+@media (max-height: 48rem) {
+  .guide-hero {
+    --veil: linear-gradient(#0003, #0001 23%, #0009 49%, #000d);
+    background-size: cover, max(100%, 86dvh) auto;
   }
+  .guide-hero-names { font-size: min(16.6vw, 10dvh); }
+  .guide-dedication { margin-top: .7rem; padding-top: .4rem; }
+  .guide-scroll { margin-top: .4rem; }
+  .guide-personal { --veil: linear-gradient(#0005, #0009 29%, #000d 54%, #000e); }
+}
+
+@media (max-height: 43rem) {
+  .guide-hero { padding-bottom: max(1rem, env(safe-area-inset-bottom)); }
+  .guide-scroll { gap: 6px; }
+  .guide-scroll i { height: 22px; }
   .guide-cruise .guide-note { line-height: 1.3; }
   .guide-cruise .guide-agenda li { padding-block: .25rem; }
-  .guide-personal .guide-content { margin-block: .5rem; }
   .guide-welcome { font-size: .8125rem; line-height: 1.5; }
   .guide-welcome p + p { margin-top: .5rem; }
   .guide-stay { margin-top: .65rem; }
@@ -451,41 +493,46 @@ a:focus-visible, button:focus-visible { outline: 2px solid currentColor; outline
   .guide-personal-contact { margin-top: 0; }
 }
 
+@media (max-height: 40rem) and (max-aspect-ratio: 3/4) {
+  .guide-personal { background-size: cover, auto 134%; }
+}
 @media (max-height: 38rem) {
-  .guide-personal { --veil: linear-gradient(#000a, #000d 55%, #000e); }
-  .guide-personal .guide-content { margin-block: 0; }
+  .guide-personal { --veil: linear-gradient(#0007, #000b 25%, #000d 52%, #000e); }
   .guide-signature span { margin-top: .1rem; font-size: 1.625rem; }
 }
 
 @media (min-width: 64rem) {
-  :root { --guide-column: clamp(27rem, 40vw, 36rem); }
+  :root { --guide-column: 430px; }
   .guide-side {
     display: flex;
     align-items: end;
     position: fixed;
     inset: 0 var(--guide-column) 0 0;
     padding: 44px 48px;
-    background: linear-gradient(180deg, rgba(16, 16, 16, .05) 55%, rgba(16, 16, 16, .55)), url('../img/panel.jpg') center 30% / cover #292929;
+    background: linear-gradient(#0001 54%, #000b), url('../img/weekend/garden-341.webp') center 52% / cover #292929;
     border-right: 1px solid var(--guide-line);
   }
-  .guide-side-caption { font-size: .625rem; letter-spacing: .22em; text-transform: uppercase; font-variant-numeric: lining-nums; }
-  .guide-side-names { margin: 6px 0 8px; font-size: 2.75rem; font-weight: 600; line-height: 1.1; letter-spacing: 0; text-transform: none; }
+  .guide-side-caption { font-size: .625rem; letter-spacing: 1.8px; line-height: 1.7; text-transform: uppercase; font-variant-numeric: lining-nums; }
+  .guide-side-caption p:last-child { letter-spacing: 2.4px; }
+  .guide-side-names { margin: 6px 0 8px; font-size: 2.75rem; font-weight: 600; line-height: 1.28; letter-spacing: .6px; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .guide-open { scroll-behavior: smooth; }
+  .guide-toggle img { transition: transform .45s cubic-bezier(.4, 0, .2, 1); }
+  /* Fade only after a toggle, so the menu never flashes as the RSVP clears. */
+  .guide-menu-open #guide-menu, #guide-menu[inert] { transition: opacity .5s, visibility .5s; }
+  .guide-open #guide-menu a { transition: opacity .25s; }
+  .guide-open { scroll-behavior: smooth; scroll-snap-type: y proximity; }
   .guide-snap { scroll-snap-type: y mandatory; }
-  .guide-snap .guide-scene { scroll-snap-align: start; scroll-snap-stop: always; }
-  .guide-animated .guide-reveal { opacity: 0; transform: translateY(.4rem); }
-  .guide-animated .guide-reveal.in-view, .guide-animated .guide-reveal:focus-within {
-    opacity: 1;
-    transform: none;
-    transition: opacity 1.15s ease, transform .85s ease;
-    transition-delay: var(--reveal-delay, 0s);
-  }
-  .guide-reveal:nth-child(2) { --reveal-delay: .13s; }
-  .guide-reveal:nth-child(3) { --reveal-delay: .26s; }
-  .guide-scroll span { animation: guide-scroll-line 2s ease-in-out infinite; }
+  .guide-scene { scroll-snap-align: start; scroll-snap-stop: always; }
+  .guide-animated .guide-reveal { opacity: 0; transition: opacity .8s ease; }
+  .guide-animated .guide-reveal.in-view, .guide-animated .guide-reveal:focus-within { opacity: 1; }
+  .guide-hero .guide-reveal { transition-duration: 2s; transition-delay: .2s; }
+  .guide-hero-names.guide-reveal { transition-delay: .4s; }
+  .guide-hero-date.guide-reveal { transition-delay: .6s; }
+  .guide-dedication.guide-reveal { transition-delay: .8s; }
+  .guide-scroll.guide-reveal { transition-delay: 1s; }
+  .guide-scroll i { animation: guide-scroll-line 2s ease-in-out infinite; }
   @keyframes guide-scroll-line {
     0% { clip-path: inset(0 0 100% 0); }
     43% { clip-path: inset(0); }
