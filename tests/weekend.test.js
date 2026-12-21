@@ -117,8 +117,11 @@ assert.equal(weekend(a).found,false);
   refresh();
   for (const row of [2, 3]) {
     const value = message(row);
+    assert.ok(value.includes('Sunset Cruise by Meridian 2'));
     assert.ok(value.includes('3:30–4:15 PM — Registration at ICONSIAM Pier 1'));
     assert.ok(value.includes('4:30 PM — Boarding at ICONSIAM Pier 2'));
+    assert.ok(value.includes('View on Maps → https://www.google.com/maps/search/?api=1&query=ICONSIAM+Pier+1+Bangkok'));
+    assert.ok(value.includes('View on Maps → https://www.google.com/maps/search/?api=1&query=ICONSIAM+Pier+2+Bangkok'));
     assert.ok(value.includes('Dress Code — *All White*'));
     assert.ok(value.includes('4:30 PM — Cocktail Party'));
     assert.ok(value.includes('IF(E' + row + '=TRUE,"3:00 PM — Holy Matrimony"'));

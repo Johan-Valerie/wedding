@@ -15,7 +15,12 @@
   var EVENTS = {
     welcome:   { title: 'Welcome Dinner — Johan & Valerie', start: '20270108T083000Z', end: '20270108T112000Z',
                  loc: 'ICONSIAM Pier 1, Bangkok, Thailand',
-                 details: '3:30–4:15 PM — Registration at ICONSIAM Pier 1\n4:30 PM — Boarding at ICONSIAM Pier 2\nDress Code : All White' },
+                 details: 'Sunset Cruise by Meridian 2\n\n' +
+                   '3:30–4:15 PM — Registration at ICONSIAM Pier 1\n' +
+                   'https://www.google.com/maps/search/?api=1&query=ICONSIAM+Pier+1+Bangkok\n\n' +
+                   '4:30 PM — Boarding at ICONSIAM Pier 2\n' +
+                   'https://www.google.com/maps/search/?api=1&query=ICONSIAM+Pier+2+Bangkok&query_place_id=ChIJA-aWEgCZ4jARADabmoaLl3k\n\n' +
+                   'Dress Code : All White' },
     ceremony:  { title: 'Holy Matrimony — Johan & Valerie', start: '20270109T080000Z', end: '20270109T093000Z', loc: 'La Chapelle Bangkok — Jardin de Juliet' },
     cocktail:  { title: 'Cocktail Party — Johan & Valerie', start: '20270109T093000Z', end: '20270109T110000Z', loc: 'La Chapelle Bangkok — La Fontaine' },
     reception: { title: 'Wedding Reception — Johan & Valerie', start: '20270109T110000Z', end: '20270109T150000Z', loc: 'La Chapelle Bangkok — Saint Hall' }
@@ -757,7 +762,7 @@
     $$('[data-calendar]').forEach(function (a) {
       var key = a.getAttribute('data-calendar');
       if (!onAndroid) {
-        var version = key === 'welcome' ? '20261221-piers' : '20261215-all-white';
+        var version = key === 'welcome' ? '20261221-meridian' : '20261215-all-white';
         if (CALENDAR_FILES[key]) a.setAttribute('href', CALENDAR_FILES[key] + '?v=' + version);
         return;
       }

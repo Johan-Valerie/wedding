@@ -668,6 +668,8 @@ h3.serif{ font-size:22px; line-height:1.2; }
 #events .events-actions{ margin-top:28px; }
 /* the welcome dinner's page: the events page's veil over the video */
 #welcome .section-scrim{ background:linear-gradient(rgba(0,0,0,.62) 0%, rgba(0,0,0,.72) 100%); }
+#welcome .card-title{ margin-bottom:6px; }
+#welcome .cruise-name{ margin-bottom:16px; font:italic 500 20px/1.25 var(--serif-light); }
 #welcome .welcome-details{ width:fit-content; margin-inline:auto; text-align:left; }
 #welcome .pier-link{
   display:block; width:fit-content; padding:2px 0 6px;

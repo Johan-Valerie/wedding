@@ -5,13 +5,19 @@ CALSCALE:GREGORIAN
 METHOD:PUBLISH
 BEGIN:VEVENT
 UID:welcome-dinner-20270108@johan-valerie.github.io
-DTSTAMP:20261221T185936Z
-SEQUENCE:4
+DTSTAMP:20261221T190611Z
+SEQUENCE:5
 SUMMARY:Welcome Dinner - Johan & Valerie
 DTSTART:20270108T083000Z
 DTEND:20270108T112000Z
 LOCATION:ICONSIAM Pier 1\, Bangkok\, Thailand
-DESCRIPTION:3:30–4:15 PM — Registration at ICONSIAM Pier 1\n
- 4:30 PM — Boarding at ICONSIAM Pier 2\nDress Code : All White
+DESCRIPTION:Sunset Cruise by Meridian 2\n\n
+ 3:30–4:15 PM — Registration at ICONSIAM Pier 1\n
+ https://www.google.com/maps/search/?api=1
+ &query=ICONSIAM+Pier+1+Bangkok\n\n
+ 4:30 PM — Boarding at ICONSIAM Pier 2\n
+ https://www.google.com/maps/search/?api=1&query=ICONSIAM+Pier+2+Bangkok
+ &query_place_id=ChIJA-aWEgCZ4jARADabmoaLl3k\n\n
+ Dress Code : All White
 END:VEVENT
 END:VCALENDAR
