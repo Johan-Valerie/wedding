@@ -173,7 +173,7 @@
     // finish between stops without a scrollend. Only correct a resting page
     // after the finger is up and all momentum has stopped.
     var pages = $$('.guide-scene', guestGuide);
-    var settleTimer;
+    var settleTimer, recovered, tapLink, tapStart;
     function cancelCheck() {
       clearTimeout(settleTimer);
       settleTimer = null;
@@ -188,13 +188,29 @@
         var page = pages[Math.round(y / guestGuide.clientHeight)];
         if (page && Math.abs(page.offsetTop - y) > 1) {
           guestGuide.scrollTo({ top: page.offsetTop });
+          recovered = true;
         }
       }, 200);
     }
-    guestGuide.addEventListener('touchstart', cancelCheck, { passive: true });
-    guestGuide.addEventListener('touchend', function (event) {
-      if (!event.touches.length) checkAfterScroll();
+    // After a stalled swipe Chromium can consume the next tap to stop the
+    // old fling. Only recover a stationary tap on an internal page link.
+    guestGuide.addEventListener('touchstart', function (event) {
+      cancelCheck();
+      tapLink = recovered && event.touches.length === 1 && event.target.closest('a[href^="#"]');
+      if (tapLink) tapStart = event.timeStamp;
+      recovered = false;
     }, { passive: true });
+    guestGuide.addEventListener('touchmove', function () { tapLink = null; }, { passive: true });
+    guestGuide.addEventListener('touchend', function (event) {
+      if (event.touches.length) return;
+      if (tapLink && event.timeStamp - tapStart < 400 && event.cancelable && !event.defaultPrevented) {
+        event.preventDefault();
+        tapLink.click();
+        tapLink = null;
+      } else {
+        checkAfterScroll();
+      }
+    }, { passive: false });
     guestGuide.addEventListener('scroll', function () {
       if (settleTimer) checkAfterScroll();
     }, { passive: true });
