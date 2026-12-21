@@ -676,9 +676,13 @@ h3.serif{ font-size:22px; line-height:1.2; }
   margin:0 9px 0 6px; vertical-align:-1px; border-radius:50%;
   background:white; outline:1px solid rgba(255,255,255,.34); outline-offset:2px;
 }
-/* Keep the calendar centred before RSVP. Wrap the pair on narrow phones. */
-#welcome .pill-row{ display:flex; width:100%; flex-wrap:wrap; }
-#welcome .pill{ width:140px; }
+/* The personal schedule sits below the calendar when the RSVP is complete. */
+#welcome .pill-row{ display:flex; width:100%; flex-direction:column; align-items:center; }
+#welcome [data-calendar]{ width:140px; }
+#welcome [data-guest-guide-link]{ max-width:100%; padding:11px 18px; white-space:normal; }
+#welcome [data-guest-guide-link], #details-done [data-guest-guide-link]{
+  font-size:12px; line-height:1.45; letter-spacing:.3px; text-transform:none; text-wrap:balance;
+}
 /* The engagement's pill, sized down for a pair: one size in every layout,
    and both buttons the same width, so each card ends in a matched pair
    rather than a big and a small button. 140px holds ADD TO CALENDAR
