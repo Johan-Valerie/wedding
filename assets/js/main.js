@@ -14,7 +14,8 @@
   /* also written out in assets/wedding.ics, wedding-hm.ics and welcome-dinner.ics */
   var EVENTS = {
     welcome:   { title: 'Welcome Dinner — Johan & Valerie', start: '20270108T083000Z', end: '20270108T112000Z',
-                 details: 'Registration 3:30–4:15 PM. Boarding at 4:30 PM. Dress Code : All White' },
+                 loc: 'ICONSIAM Pier 1, Bangkok, Thailand',
+                 details: '3:30–4:15 PM — Registration at ICONSIAM Pier 1\n4:30 PM — Boarding at ICONSIAM Pier 2\nDress Code : All White' },
     ceremony:  { title: 'Holy Matrimony — Johan & Valerie', start: '20270109T080000Z', end: '20270109T093000Z', loc: 'La Chapelle Bangkok — Jardin de Juliet' },
     cocktail:  { title: 'Cocktail Party — Johan & Valerie', start: '20270109T093000Z', end: '20270109T110000Z', loc: 'La Chapelle Bangkok — La Fontaine' },
     reception: { title: 'Wedding Reception — Johan & Valerie', start: '20270109T110000Z', end: '20270109T150000Z', loc: 'La Chapelle Bangkok — Saint Hall' }
@@ -755,7 +756,11 @@
     CALENDAR_FILES.all = withHolyMatrimony ? 'assets/wedding-hm.ics' : 'assets/wedding.ics';
     $$('[data-calendar]').forEach(function (a) {
       var key = a.getAttribute('data-calendar');
-      if (!onAndroid) { if (CALENDAR_FILES[key]) a.setAttribute('href', CALENDAR_FILES[key] + '?v=20261215-all-white'); return; }
+      if (!onAndroid) {
+        var version = key === 'welcome' ? '20261221-piers' : '20261215-all-white';
+        if (CALENDAR_FILES[key]) a.setAttribute('href', CALENDAR_FILES[key] + '?v=' + version);
+        return;
+      }
       if (key === 'all') {
         var day = (withHolyMatrimony ? ['ceremony', 'cocktail', 'reception'] : ['cocktail', 'reception'])
           .map(function (k) { return EVENTS[k]; });

@@ -669,6 +669,11 @@ h3.serif{ font-size:22px; line-height:1.2; }
 /* the welcome dinner's page: the events page's veil over the video */
 #welcome .section-scrim{ background:linear-gradient(rgba(0,0,0,.62) 0%, rgba(0,0,0,.72) 100%); }
 #welcome .welcome-details{ width:fit-content; margin-inline:auto; text-align:left; }
+#welcome .pier-link{
+  display:block; width:fit-content; padding:2px 0 6px;
+  color:inherit; font:500 16px/1.35 var(--serif-light); text-underline-offset:3px;
+}
+#welcome .pier-link span{ display:inline-block; margin-left:3px; font-size:12px; }
 #welcome .cruise-attire{ margin:8px 0 0; font-size:13px; font-weight:600; line-height:1.5; }
 #welcome .cruise-attire strong{ font:italic 500 18px/1.2 var(--serif-light); white-space:nowrap; }
 #welcome .cruise-attire strong::before{
@@ -676,10 +681,9 @@ h3.serif{ font-size:22px; line-height:1.2; }
   margin:0 9px 0 6px; vertical-align:-1px; border-radius:50%;
   background:white; outline:1px solid rgba(255,255,255,.34); outline-offset:2px;
 }
-/* The personal schedule sits below the calendar when the RSVP is complete. */
-#welcome .pill-row{ display:flex; width:100%; flex-direction:column; align-items:center; }
-#welcome [data-calendar]{ width:140px; }
-#welcome [data-guest-guide-link]{ max-width:100%; padding:11px 18px; white-space:normal; }
+/* The personal schedule spans both actions after RSVP confirmation. */
+#welcome .pill-row{ width:100%; max-width:300px; grid-template-columns:repeat(2,minmax(0,1fr)); }
+#welcome [data-guest-guide-link]{ grid-column:1 / -1; padding:11px 18px; white-space:normal; }
 #welcome [data-guest-guide-link], #details-done [data-guest-guide-link]{
   font-size:12px; line-height:1.45; letter-spacing:.3px; text-transform:none; text-wrap:balance;
 }
