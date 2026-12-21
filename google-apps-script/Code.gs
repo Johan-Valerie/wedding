@@ -1033,7 +1033,7 @@ function handleRsvp_(p) {
   var invRow = identity.row;
 
   var sheet = sheet_(RSVP_SHEET);
-  var row = findRsvpRow_(sheet, key, inv, identity.id);
+  var row = findRsvpRow_(rsvpRows_(sheet), key, inv, identity.id);
   if (saveAlreadyDone_(sheet, row, a.requestId)) return { ok: true, duplicate: true };
   // Resolve and retain a shortened legacy name BEFORE syncing aliases.
   rememberName_(inv, invRow, key);
@@ -1088,7 +1088,7 @@ function handleDetails_(p) {
 
   var invRow = identity.row;
   var sheet = sheet_(RSVP_SHEET);
-  var row = findRsvpRow_(sheet, key, inv, identity.id);
+  var row = findRsvpRow_(rsvpRows_(sheet), key, inv, identity.id);
   if (saveAlreadyDone_(sheet, row, a.requestId)) return { ok: true, duplicate: true };
   rememberName_(inv, invRow, key);
   if (!row || sheet.getRange(row, COL.ATTENDING).getValue() !== 'Yes' || a.guests.length) {
@@ -1510,10 +1510,12 @@ function getStatus_(rawKey, id, weekend) {
   } : null;
   if (!identity.row) return { ok: true, found: false, invitationError: identity.error };
   var sheet = sheet_(RSVP_SHEET);
-  var row = findRsvpRow_(sheet, identity.key || key, inv, identity.id);
+  var rows = rsvpRows_(sheet);
+  var row = findRsvpRow_(rows, identity.key || key, inv, identity.id);
   if (!row) return { ok: true, found: false, invite: invite, invitationError: identity.error };
 
-  var v = sheet.getRange(row, 1, 1, HEADERS.length).getDisplayValues()[0];
+  // The guide only needs the matched row. The invitation also needs formatted arrival times.
+  var v = weekend ? rows[row - 2] : sheet.getRange(row, 1, 1, HEADERS.length).getDisplayValues()[0];
   var accomCode = '';
   for (var c in ACCOM_LABELS) if (ACCOM_LABELS[c] === v[COL.ACCOM - 1]) accomCode = c;
   var status = {
@@ -1576,18 +1578,22 @@ function weekendRooms_(inv, row, guests) {
   if (!config.spreadsheetId) return [];
   var book = SpreadsheetApp.openById(config.spreadsheetId);
   var sheet = book.getSheetByName(config.tab);
-  if (!sheet || sheet.getLastRow() < 3) return [];
+  var last = sheet && sheet.getLastRow();
+  if (!last || last < 3) return [];
   // Only the guest names, extra bed and dates. Room numbers and notes stay private.
-  var rows = sheet.getRange(2, 3, sheet.getLastRow() - 1, 5).getValues();
+  var rows = sheet.getRange(2, 3, last - 1, 5).getValues();
   var headers = rows.shift().map(function (h) { return String(h).trim().toUpperCase(); });
   if (headers.join('|') !== 'NAME #1|NAME #2|EXTRA BED|CHECK IN|CHECK OUT') return [];
   var tz = book.getSpreadsheetTimeZone();
+  var days = Object.create(null); // Shared check-in dates within this request only.
   function day(value) {
     if (Object.prototype.toString.call(value) !== '[object Date]') return NaN;
+    var time = value.getTime();
+    if (time in days) return days[time];
     var stamp = Utilities.formatDate(value, tz, 'yyyyMMdd');
     var year = Number(stamp.slice(0, 4));
-    if (year !== 2027 && year !== config.sourceYear) return NaN;
-    return Number(stamp.slice(4));
+    days[time] = year === 2027 || year === config.sourceYear ? Number(stamp.slice(4)) : NaN;
+    return days[time];
   }
   var rooms = rows.filter(function (r) {
     var start = day(r[3]), end = day(r[4]);
@@ -1740,8 +1746,8 @@ function invitationContext_(create, s) {
               ids: Object.create(null), rowIds: {}, names: {}, seats: {}, holy: {}, ritzDefault: {}, current: [],
               ambiguous: Object.create(null) };
   if (!s) return inv;
-  inv.col = linkNamesCol_(s, create);
-  var head = s.getRange(1, 1, 1, s.getLastColumn()).getValues()[0];
+  var head = s.getRange(1, 1, 1, Math.max(1, s.getLastColumn())).getValues()[0];
+  inv.col = linkNamesCol_(s, create, head);
   var idCol = head.indexOf(INV_ID_HEADER) + 1;
   var ritzCol = head.indexOf(RITZ_DEFAULT_HEADER) + 1;
   var n = s.getLastRow() - 1;
@@ -1817,16 +1823,13 @@ function resolveInvitation_(inv, p) {
  * Column of Link names, found by its header. With `create`, adds it after the
  * last used column when it is missing.
  */
-function linkNamesCol_(s, create) {
-  var width = s.getLastColumn();
-  if (width > 0) {
-    var head = s.getRange(1, 1, 1, width).getValues()[0];
-    for (var i = 0; i < head.length; i++) {
-      if (String(head[i]).trim() === LINKNAMES_HEADER) return i + 1;
-    }
+function linkNamesCol_(s, create, head) {
+  if (!head) head = s.getRange(1, 1, 1, Math.max(1, s.getLastColumn())).getValues()[0];
+  for (var i = 0; i < head.length; i++) {
+    if (String(head[i]).trim() === LINKNAMES_HEADER) return i + 1;
   }
   if (!create) return 0;
-  var col = Math.max(width, IHEADERS.length) + 1;
+  var col = Math.max(head.length, IHEADERS.length) + 1;
   ensureSize_(s, 1, col);
   s.getRange(1, col).setValue(LINKNAMES_HEADER)
    .setFontWeight('bold').setBackground('#292929').setFontColor('#ffffff');
@@ -1916,6 +1919,12 @@ function writeMirror_(invRow, rsvpRow) {
   sheet_(INV_SHEET).getRange(invRow, ICOL.STATUS, 1, 4).setValues([mirrorOf_(rsvpRow)]);
 }
 
+// Match against one snapshot, omitting the save IDs and history after column P.
+function rsvpRows_(sheet) {
+  var n = sheet.getLastRow() - 1;
+  return n > 0 ? sheet.getRange(2, 1, n, COL.INV_ID).getValues() : [];
+}
+
 /**
  * The RSVP row for this key: its own row if it has one. Failing that, and only
  * when `inv` is given, a row that answered for the SAME invitation under
@@ -1923,11 +1932,8 @@ function writeMirror_(invRow, rsvpRow) {
  * answer and edits it, instead of adding a second response that the Dashboard
  * would count twice. If several did, the most recent.
  */
-function findRsvpRow_(sheet, key, inv, id) {
-  var last = sheet.getLastRow();
-  if (last < 2) return 0;
-  var n = last - 1;
-  var rows = sheet.getRange(2, 1, n, HEADERS.length).getValues();
+function findRsvpRow_(rows, key, inv, id) {
+  var n = rows.length;
   var want = keyOf_(key);
   var mine = inv ? resolveInvitation_(inv, { key: key, id: id }).row : 0;
   var best = 0, bestT = -1;

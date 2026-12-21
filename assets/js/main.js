@@ -51,25 +51,44 @@
   // Both pages use the same frame-based fades, including inside iOS fixed scrollers.
   var reveals = [], aosBlocks = [], revealTick = false;
   var guestGuide = $('#guest-guide');
-  if (guestGuide) {
-    initGuestGuide();
+  if (guestGuide || (document.currentScript && document.currentScript.hasAttribute('data-guest-guide'))) {
+    // Start the one fresh lookup in parallel with the HTML, styles and photos.
+    var pendingStatus = guestKey || invitationId ? requestWeekendStatus() : null;
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initGuestGuide, { once: true });
+    } else {
+      initGuestGuide();
+    }
     return;
   }
+
+  function requestWeekendStatus() {
+    var controller = new AbortController();
+    var timeout = setTimeout(function () { controller.abort(); }, 20000);
+    return getRsvpStatus(guestKey, invitationId, { cache: 'no-store', signal: controller.signal }, true)
+      // A network failure can arrive before the retry button exists.
+      .catch(function () { return null; })
+      .finally(function () { clearTimeout(timeout); });
+  }
+
   function initGuestGuide() {
+    guestGuide = $('#guest-guide');
     var invitationLink = $('#guide-invitation-link');
     invitationLink.href = 'index.html' + window.location.search;
     if (!guestKey && !invitationId) return;
 
+    var root = document.documentElement;
+    var theme = $('meta[name="theme-color"]');
     var access = $('#guide-access');
     var status = $('#guide-status');
     var retry = $('#guide-retry');
-    function check() {
+    function check(request) {
       var retrying = !retry.hidden;
+      root.classList.add('guide-loading');
+      theme.content = '#0c0908';
       status.textContent = 'Checking your RSVP\u2026';
       retry.disabled = true;
-      var controller = new AbortController();
-      var timeout = setTimeout(function () { controller.abort(); }, 20000);
-      getRsvpStatus(guestKey, invitationId, { cache: 'no-store', signal: controller.signal }, true)
+      request
         .then(function (response) {
           if (!response || response.ok === false) throw new Error('status_failed');
           if (!hasCompletedAttendance(response)) {
@@ -86,12 +105,14 @@
           status.textContent = 'We couldn\u2019t check your RSVP. Please try again.';
           retry.hidden = false;
         }).finally(function () {
-          clearTimeout(timeout);
+          root.classList.remove('guide-loading');
+          if (guestGuide.hidden) theme.content = '#e5e0d8';
           retry.disabled = false;
         });
     }
-    retry.addEventListener('click', check);
-    check();
+    retry.addEventListener('click', function () { check(requestWeekendStatus()); });
+    check(pendingStatus);
+    pendingStatus = null;
   }
 
   function personalizeGuide(response) {

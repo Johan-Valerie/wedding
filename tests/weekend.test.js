@@ -53,7 +53,22 @@ assert.equal(status(a).rooms,undefined);
 assert.equal(reads,0);
 
 const before = JSON.stringify([sheets,hotel]);
+// Reading the weekend guide must not fetch the invitation header or matched RSVP twice.
+const lookups = {invitation:0, rsvp:0, rooms:0};
+for (const [name, sheet] of Object.entries({invitation:sheets.Invitation, rsvp:sheets.RSVP, rooms:hotel})) {
+  const getRange = sheet.getRange.bind(sheet);
+  sheet.getRange = (...args) => { lookups[name]++; return getRange(...args); };
+}
+const formatDate = context.Utilities.formatDate;
+const formatted = [];
+context.Utilities.formatDate = (date, tz, format) => {
+  if (format === 'yyyyMMdd') formatted.push(date.getTime());
+  return formatDate(date, tz, format);
+};
 const personal = weekend(a,{key:'Sam Example & Lee Sample',hm:'0'});
+assert.deepEqual(lookups, {invitation:2, rsvp:1, rooms:1});
+assert.equal(formatted.length, new Set(formatted).size, 'format each distinct hotel date once per request');
+context.Utilities.formatDate = formatDate;
 assert.equal(personal.invite.name,key);
 assert.equal(personal.invite.holyMatrimony,true);
 assert.deepEqual(personal.rooms,[{guests:['Alex Example'],roommates:['Pat Example','Robin Example']}]);

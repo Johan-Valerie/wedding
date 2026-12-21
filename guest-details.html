@@ -8,15 +8,31 @@
   <meta name="referrer" content="no-referrer">
   <title>Wedding Weekend | Johan &amp; Valerie</title>
   <link rel="icon" href="assets/img/favicon.png">
+  <script>
+    // Set the first frame before the access message can be painted.
+    (function () {
+      var params = new URLSearchParams(location.search);
+      if (!params.get('id') && !params.get('to')) return;
+      document.documentElement.classList.add('guide-loading');
+      document.querySelector('meta[name="theme-color"]').content = '#0c0908';
+    })();
+  </script>
+  <link rel="preconnect" href="https://script.google.com" crossorigin>
+  <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
+  <script src="assets/js/main.js?v=weekend-fade-1" async data-guest-guide fetchpriority="high" onerror="document.documentElement.classList.remove('guide-loading')"></script>
+  <link rel="preload" as="image" href="assets/img/monogram.webp" fetchpriority="high">
+  <link rel="stylesheet" href="assets/css/guest-details.css?v=weekend-fade-1">
+  <link rel="preload" as="image" href="assets/img/weekend/cover-194.webp" fetchpriority="high">
+  <link rel="preload" as="image" href="assets/img/weekend/garden-341.webp" media="(min-width: 64rem)">
+  <link rel="preload" as="font" type="font/woff2" href="assets/fonts/PinyonScript.woff2" crossorigin>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600&amp;family=Cormorant+Garamond:ital,wght@0,300;0,500;1,300;1,400&amp;display=swap">
-  <link rel="preload" as="image" href="assets/img/weekend/cover-194.webp" fetchpriority="high">
-  <link rel="preload" as="font" type="font/woff2" href="assets/fonts/PinyonScript.woff2" crossorigin>
-  <link rel="stylesheet" href="assets/css/guest-details.css?v=weekend-pages-1">
-  <script src="assets/js/main.js?v=weekend-pages-2" defer></script>
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600&amp;family=Cormorant+Garamond:ital,wght@0,300;0,500;1,300;1,400&amp;display=swap" onload="this.onload=null;this.rel='stylesheet'">
 </head>
 <body>
+  <div class="guide-loader" aria-hidden="true">
+    <img src="assets/img/monogram.webp" alt="" width="240" height="222" fetchpriority="high">
+  </div>
   <header class="guide-header">
     <p class="couple">Johan &amp; Valerie</p>
     <button class="guide-toggle" type="button" aria-label="Menu" aria-expanded="false" aria-controls="guide-menu">
