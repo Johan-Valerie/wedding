@@ -76,10 +76,16 @@ a:focus-visible, button:focus-visible { outline: 2px solid currentColor; outline
 @media (prefers-reduced-motion: no-preference) {
   .guide-loader { transition: opacity .55s ease, visibility 0s .55s; }
   .guide-loading .guide-loader { transition: none; }
-  .guide-loader img { animation: crest-in 1s ease-in-out, crest-pulse 2.4s 1.2s ease-in-out infinite alternate paused; }
+  /* Pause on the current angle so the crest never snaps back during the fade. */
+  .guide-loader img {
+    animation: crest-in 1s ease-in-out,
+               crest-pulse 2.4s 1.2s ease-in-out infinite alternate paused,
+               crest-spin 2.4s linear infinite paused;
+  }
   .guide-loading .guide-loader img { animation-play-state: running; }
   @keyframes crest-in { from { opacity: 0; } }
   @keyframes crest-pulse { to { opacity: .65; } }
+  @keyframes crest-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
 }
 
 .guide-header {
@@ -152,8 +158,13 @@ a:focus-visible, button:focus-visible { outline: 2px solid currentColor; outline
   color: inherit;
   cursor: pointer;
 }
-.guide-toggle img { display: block; object-fit: contain; filter: drop-shadow(0 1px 1px #000) drop-shadow(0 0 4px #000a); }
-.guide-menu-open .guide-toggle img { transform: rotate(45deg); }
+.guide-toggle img {
+  display: block;
+  object-fit: contain;
+  transform: rotate(0deg);
+  filter: drop-shadow(0 1px 1px #000) drop-shadow(0 0 4px #000a);
+}
+.guide-menu-open .guide-toggle img { transform: rotate(45deg); filter: none; }
 .guide-open #guide-menu {
   position: fixed;
   inset: 0;
@@ -613,7 +624,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid currentColor; outline
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .guide-toggle img { transition: transform .45s cubic-bezier(.4, 0, .2, 1); }
+  .guide-toggle img { transition: transform .45s cubic-bezier(.4, 0, .2, 1), filter .35s ease; }
   /* Fade only after a toggle, so the menu never flashes as the RSVP clears. */
   .guide-menu-open #guide-menu, #guide-menu[inert] { transition: opacity .5s, visibility .5s; }
   .guide-open #guide-menu a { transition: opacity .25s; }
