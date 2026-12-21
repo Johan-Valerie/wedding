@@ -48,6 +48,8 @@
       String(response.attending).toLowerCase() === 'yes');
   }
 
+  // Both pages use the same frame-based fades, including inside iOS fixed scrollers.
+  var reveals = [], aosBlocks = [], revealTick = false;
   var guestGuide = $('#guest-guide');
   if (guestGuide) {
     initGuestGuide();
@@ -159,37 +161,43 @@
     root.classList.add('guide-open');
     $('meta[name="theme-color"]').content = '#000000';
 
-    /* Mandatory snap can trap the bottom of a section on short screens. */
-    var scenes = $$('.guide-scene', guestGuide);
-    var viewport = window.visualViewport;
-    function syncSnap() {
-      var height = viewport ? viewport.height : window.innerHeight;
-      root.classList.toggle('guide-snap', scenes.every(function (scene) {
-        return scene.offsetHeight <= height + 1;
-      }));
-    }
-    syncSnap();
-    window.addEventListener('resize', syncSnap);
-    if (viewport) viewport.addEventListener('resize', syncSnap);
-    if ('ResizeObserver' in window) {
-      var sceneObserver = new ResizeObserver(syncSnap);
-      scenes.forEach(function (scene) { sceneObserver.observe(scene); });
-    }
-
-    if ('IntersectionObserver' in window) {
-      var observer = new IntersectionObserver(function (entries) {
-        entries.forEach(function (entry) {
-          entry.target.classList.toggle('in-view', entry.isIntersecting);
-        });
-      }, { rootMargin: '-16px 0px -16px' });
-      guestGuide.classList.add('guide-animated');
-      $$('.guide-reveal', guestGuide).forEach(function (el) { observer.observe(el); });
-    }
-
     /* The guide was hidden when the browser first tried to follow the link. */
     var target = document.getElementById(window.location.hash.slice(1));
     var scene = target && guestGuide.contains(target) && target.closest('.guide-scene');
     if (scene) scene.scrollIntoView({ block: 'start', behavior: 'instant' });
+    if (document.activeElement === document.body) guestGuide.focus({ preventScroll: true });
+    guestGuide.classList.add('guide-animated');
+    armReveals(guestGuide, '.guide-reveal');
+
+    // Native snapping handles the swipe. Some touch browsers occasionally
+    // finish between stops without a scrollend. Only correct a resting page
+    // after the finger is up and all momentum has stopped.
+    var pages = $$('.guide-scene', guestGuide);
+    var settleTimer;
+    function cancelCheck() {
+      clearTimeout(settleTimer);
+      settleTimer = null;
+    }
+    function checkAfterScroll() {
+      cancelCheck();
+      settleTimer = setTimeout(function () {
+        settleTimer = null;
+        if (root.classList.contains('guide-menu-open') ||
+            (window.visualViewport && window.visualViewport.scale > 1)) return;
+        var y = guestGuide.scrollTop;
+        var page = pages[Math.round(y / guestGuide.clientHeight)];
+        if (page && Math.abs(page.offsetTop - y) > 1) {
+          guestGuide.scrollTo({ top: page.offsetTop });
+        }
+      }, 200);
+    }
+    guestGuide.addEventListener('touchstart', cancelCheck, { passive: true });
+    guestGuide.addEventListener('touchend', function (event) {
+      if (!event.touches.length) checkAfterScroll();
+    }, { passive: true });
+    guestGuide.addEventListener('scroll', function () {
+      if (settleTimer) checkAfterScroll();
+    }, { passive: true });
   }
 
   var linkGuestKey = guestKey;
@@ -516,7 +524,6 @@
      scroll frame, so it always matches what is really on screen — an
      IntersectionObserver misreports targets inside a fixed scroller on iOS
      Safari. The AOS blocks ([data-aos]) are played the same way. */
-  var reveals = [], aosBlocks = [];
   function syncReveals() {
     var top = 10, bottom = window.innerHeight - 10;
     function onScreen(el) {
@@ -526,7 +533,6 @@
     reveals.forEach(function (el) { el.classList.toggle('in-view', onScreen(el)); });
     aosBlocks.forEach(function (el) { el.classList.toggle('aos-animate', onScreen(el)); });
   }
-  var revealTick = false;
   function queueReveals() {
     if (revealTick) return;
     revealTick = true;
@@ -534,11 +540,12 @@
   }
   /* Armed on open, not at load: the hero sits behind the cover, and marking
      it visible early would burn its fade where nobody can see it. */
-  function armReveals() {
-    reveals = $$('.reanimate');
+  function armReveals(source, selector) {
+    reveals = $$(selector);
     aosBlocks = $$('[data-aos]');
     syncReveals();
-    scrollSource.addEventListener('scroll', queueReveals, { passive: true });
+    // Capture scrolling inside a long guide page as well as between pages.
+    source.addEventListener('scroll', queueReveals, { passive: true, capture: source === guestGuide });
     window.addEventListener('resize', queueReveals);
   }
 
@@ -558,7 +565,7 @@
     lockScroll(false);
     if (shell) scroller.focus({ preventScroll: true });   // arrow keys / space scroll the pages
     playAudio();
-    armReveals();
+    armReveals(scrollSource, '.reanimate');
     var video = $('#video-backdrop');
     if (video) video.play().catch(function () {});
 

@@ -89,10 +89,23 @@ a:focus-visible, button:focus-visible { outline: 2px solid currentColor; outline
 .guide-button:focus-visible { outline-color: var(--ink); }
 .guide-button:disabled { opacity: .65; cursor: wait; }
 
-.guide-open { background: #000; color-scheme: dark; scrollbar-width: none; }
-.guide-open::-webkit-scrollbar { display: none; }
-.guide-open body { background: #000; color: var(--guide-white); }
-.guide-open main { width: var(--guide-column); margin-inline-start: auto; }
+/* Same fixed scroller as the invitation. Each page takes the height of this
+   box, independent of the document, Safari's bars and the other pages. */
+.guide-open, .guide-open body { height: 100%; overflow: hidden; background: #000; }
+.guide-open { color-scheme: dark; }
+.guide-open body { color: var(--guide-white); }
+.guide-open #guest-guide {
+  position: fixed;
+  inset: 0 0 0 auto;
+  width: var(--guide-column);
+  overflow-y: auto;
+  overflow-x: hidden;
+  scroll-snap-type: y mandatory;
+  scrollbar-width: none;
+  background: #000;
+}
+#guest-guide:focus { outline: none; }
+#guest-guide::-webkit-scrollbar, .guide-content::-webkit-scrollbar { display: none; }
 .guide-open .guide-header { display: contents; }
 .guide-open .couple { display: none; }
 .guide-side { display: none; }
@@ -134,7 +147,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid currentColor; outline
   visibility: hidden;
   pointer-events: none;
 }
-.guide-menu-open { overflow: hidden; }
+.guide-menu-open #guest-guide { overflow-y: hidden; }
 .guide-menu-open #guide-menu { opacity: 1; visibility: visible; pointer-events: auto; }
 .guide-open #guide-menu ul { display: block; list-style: none; margin: auto 0 0; padding: 0; }
 .guide-open #guide-menu a {
@@ -154,11 +167,17 @@ a:focus-visible, button:focus-visible { outline: 2px solid currentColor; outline
 
 .guide-scene {
   --veil: linear-gradient(rgba(0, 0, 0, .62), rgba(0, 0, 0, .72));
+  container-type: size;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
   place-items: center;
-  min-height: 100vh;
-  min-height: 100dvh;
+  height: 100%;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  overflow: hidden;
+  position: relative;
+  will-change: transform;
   padding: calc(var(--guide-top) + 1rem) max(1.25rem, env(safe-area-inset-right)) var(--guide-edge) max(1.25rem, env(safe-area-inset-left));
   background-color: #292929;
   background-image: var(--veil), var(--photo);
@@ -166,8 +185,17 @@ a:focus-visible, button:focus-visible { outline: 2px solid currentColor; outline
   background-size: cover;
   background-repeat: no-repeat;
 }
-.guide-content { width: 100%; max-width: 25rem; text-align: center; overflow-wrap: anywhere; }
-.guide-content a { scroll-margin-block: var(--guide-top) var(--guide-edge); }
+/* As in the invitation's event cards, extra content scrolls locally only
+   when needed, e.g. with larger text or several roommates. */
+.guide-content {
+  width: 100%;
+  max-width: 25rem;
+  max-height: 100%;
+  overflow-y: auto;
+  scrollbar-width: none;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
 .guide-content h2 { font-size: clamp(1.4375rem, 6.3vw, 1.6875rem); font-weight: 600; letter-spacing: .06em; line-height: 1.2; text-transform: uppercase; text-wrap: balance; }
 .guide-label { color: var(--guide-soft); font-size: .6875rem; font-weight: 600; letter-spacing: .15em; line-height: 1.5; text-transform: uppercase; font-variant-numeric: lining-nums; }
 .guide-label + h2 { margin-top: .5rem; }
@@ -253,7 +281,8 @@ a:focus-visible, button:focus-visible { outline: 2px solid currentColor; outline
 @media (max-aspect-ratio: 3/4), (min-width: 64rem) and (min-height: 47rem) {
   .guide-personal { --crop: 63% bottom; background-size: cover, auto 118%; }
 }
-.guide-personal .guide-content { max-width: 23rem; margin-bottom: clamp(0rem, 12dvh - 5.75rem, 2.25rem); }
+.guide-personal { padding-bottom: calc(var(--guide-edge) + clamp(0rem, 12dvh - 5.75rem, 2.25rem)); }
+.guide-personal .guide-content { max-width: 23rem; }
 .guide-dear { font: italic 400 1.1rem/1.2 var(--serif-light); color: var(--guide-soft); }
 .guide-personal h2 {
   margin: .2rem auto .7rem;
@@ -455,6 +484,10 @@ a:focus-visible, button:focus-visible { outline: 2px solid currentColor; outline
 
 @media (max-height: 50rem) {
   .guide-scene { padding-top: calc(var(--guide-top) + .5rem); }
+}
+
+/* Measure the space left after the notch, menu and home indicator. */
+@container (max-height: 42rem) {
   .guide-cruise .guide-agenda { margin-block: .45rem .35rem; }
   .guide-cruise .guide-agenda li { padding-block: .3rem; }
   .guide-cruise .guide-agenda p { margin-top: 0; }
@@ -465,6 +498,45 @@ a:focus-visible, button:focus-visible { outline: 2px solid currentColor; outline
   .guide-routes th, .guide-routes td { padding-block: .35rem; }
   .guide-routes a { padding: .35rem .5rem; }
   .guide-whatsapp { margin-top: .35rem; }
+}
+
+@container (max-height: 35rem) {
+  .guide-cruise .guide-agenda li { padding-block: .24rem; }
+  .guide-itinerary .guide-note { line-height: 1.3; }
+  .guide-pier { display: grid; grid-template-columns: 1fr 32%; column-gap: .65rem; align-items: center; }
+  .guide-pier .guide-note { grid-column: 1 / -1; }
+  .guide-pier-photo img { max-height: 4.5rem; }
+  .guide-pier .guide-pill { display: block; padding: .5rem; font-size: .625rem; letter-spacing: .05em; text-align: center; text-wrap: balance; }
+  .guide-shuttle { padding-block: .4rem; margin-top: .55rem; }
+  .guide-wedding .guide-agenda { margin-block: .55rem .35rem; }
+  .guide-wedding .guide-agenda li { padding-block: .375rem; }
+  .guide-wedding .guide-pill { margin-top: .4rem; }
+}
+
+@container (max-height: 30.75rem) {
+  .guide-itinerary-heading h2 { font-size: 1.65rem; margin-top: .2rem; }
+  .guide-itinerary-heading .guide-venue { margin-top: .2rem; font-size: 1rem; }
+  .guide-itinerary .guide-agenda h3 { font-size: .9375rem; }
+  .guide-itinerary .guide-agenda li { padding: .18rem .55rem; }
+  .guide-cruise .guide-agenda li { grid-template-columns: min(5.15rem, 32%) minmax(0, 1fr); }
+  .guide-itinerary .guide-agenda p { line-height: 1.25; margin-top: 0; }
+  .guide-itinerary .guide-note { font-size: .9375rem; }
+  .guide-attire-panel { margin-top: .55rem; padding: .6rem; }
+  .guide-dinner-code h3 { font-size: 1rem; }
+  .guide-wedding-code { margin-bottom: .55rem; }
+  .guide-attire-group + .guide-attire-group { margin-top: .55rem; padding-top: .5rem; }
+  .guide-attire-group p { font-size: .8125rem; line-height: 1.35; }
+  .guide-palette { margin-top: .45rem; }
+  .guide-routes, .guide-routes td, .guide-addresses .guide-link { font-size: .8125rem; }
+  .guide-routes th, .guide-routes td { padding-block: .25rem; }
+  .guide-addresses p { font-size: .75rem; }
+  .guide-whatsapp { margin-top: 0; }
+}
+
+@media (max-width: 22rem) {
+  .guide-transfers { padding-inline: .875rem; }
+  .guide-routes .guide-label { font-size: .625rem; letter-spacing: .07em; }
+  .guide-routes .route-name { font-size: 1rem; }
 }
 
 @media (max-height: 48rem) {
@@ -482,8 +554,6 @@ a:focus-visible, button:focus-visible { outline: 2px solid currentColor; outline
   .guide-hero { padding-bottom: max(1rem, env(safe-area-inset-bottom)); }
   .guide-scroll { gap: 6px; }
   .guide-scroll i { height: 22px; }
-  .guide-cruise .guide-note { line-height: 1.3; }
-  .guide-cruise .guide-agenda li { padding-block: .25rem; }
   .guide-welcome { font-size: .8125rem; line-height: 1.5; }
   .guide-welcome p + p { margin-top: .5rem; }
   .guide-stay { margin-top: .65rem; }
@@ -522,9 +592,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid currentColor; outline
   /* Fade only after a toggle, so the menu never flashes as the RSVP clears. */
   .guide-menu-open #guide-menu, #guide-menu[inert] { transition: opacity .5s, visibility .5s; }
   .guide-open #guide-menu a { transition: opacity .25s; }
-  .guide-open { scroll-behavior: smooth; scroll-snap-type: y proximity; }
-  .guide-snap { scroll-snap-type: y mandatory; }
-  .guide-scene { scroll-snap-align: start; scroll-snap-stop: always; }
+  #guest-guide { scroll-behavior: smooth; }
   .guide-animated .guide-reveal { opacity: 0; transition: opacity .8s ease; }
   .guide-animated .guide-reveal.in-view, .guide-animated .guide-reveal:focus-within { opacity: 1; }
   .guide-hero .guide-reveal { transition-duration: 2s; transition-delay: .2s; }

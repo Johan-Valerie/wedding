@@ -13,8 +13,8 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600&amp;family=Cormorant+Garamond:ital,wght@0,300;0,500;1,300;1,400&amp;display=swap">
   <link rel="preload" as="image" href="assets/img/weekend/cover-194.webp" fetchpriority="high">
   <link rel="preload" as="font" type="font/woff2" href="assets/fonts/PinyonScript.woff2" crossorigin>
-  <link rel="stylesheet" href="assets/css/guest-details.css?v=weekend-dec2-menu">
-  <script src="assets/js/main.js?v=20261215-welcome" defer></script>
+  <link rel="stylesheet" href="assets/css/guest-details.css?v=weekend-pages-1">
+  <script src="assets/js/main.js?v=weekend-pages-1" defer></script>
 </head>
 <body>
   <header class="guide-header">
@@ -43,7 +43,7 @@
       <button type="button" id="guide-retry" class="guide-button" hidden>Try Again</button>
     </section>
 
-    <div id="guest-guide" hidden>
+    <div id="guest-guide" hidden tabindex="-1" role="region" aria-labelledby="guide-title">
       <div class="guide-side" aria-hidden="true">
         <div class="guide-side-caption">
           <p>The wedding of</p>
@@ -131,7 +131,7 @@
               </div>
             </li>
           </ol>
-          <div class="guide-reveal">
+          <div class="guide-pier guide-reveal">
             <p class="guide-note">Please arrive on time. The boat must leave the pier on schedule and can&rsquo;t wait for late arrivals.</p>
             <a class="guide-pier-photo" href="assets/img/iconsiam-piers.jpg" target="_blank" rel="noopener">
               <img src="assets/img/iconsiam-piers.jpg" width="1496" height="704" alt="Enlarge the ICONSIAM pier photo. Pier 1 for registration is on the right and Pier 2 for boarding is in the centre.">
