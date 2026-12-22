@@ -582,7 +582,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid currentColor; outline
 }
 
 @media (max-width: 22rem) {
-  .guide-transfers { padding-inline: .875rem; }
+  .guide-cruise, .guide-transfers { padding-inline: .875rem; }
   .guide-routes .guide-label { font-size: .625rem; letter-spacing: .07em; }
   .guide-routes .route-name { font-size: 1rem; }
 }
