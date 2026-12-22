@@ -40,6 +40,22 @@ Use just names in the three occupant columns, including the extra bed.
 An unmatched or ambiguous booking shows a contact prompt. Guests with
 self-arranged stays or a Ritz-Carlton booking do not see Century Park rooms.
 
+## Wedding Weekend opens
+
+**Invitation** columns X, Y and Z show the first visit, most recent visit
+and total visits for each invitation ID in S. Couples sharing a link share
+the count. The Dashboard totals opened invitations and visits. Columns K
+through M and **Opens log** continue to cover the original invitation.
+
+The **Weekend opens** tab records one row per visible, confirmed guide load.
+Its columns are **Opened at (WIB)**, **Invitation no.**, **Invitation name**,
+**Invitation key** and **Visit ID**. Keep the last two hidden columns with
+their rows when sorting. The invitation key stays the same if a name changes.
+The visit ID expires from the lookup cache after 30 minutes. Retries use
+the same ID and refreshes start new visits. A status lookup alone makes no
+entry. The guide still works when logging is unavailable. Tracking starts
+at deployment, with no backfill from the original invitation.
+
 For guide-only code changes, save Code.gs and deploy a new version of the
 existing web app. No spreadsheet migration or setup is needed. Run the
 offline checks with `node --test tests/*.test.js`.

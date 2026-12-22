@@ -106,6 +106,7 @@
           guestGuide.hidden = false;
           access.hidden = true;
           activateGuestGuide();
+          countGuideOpen(response.visit);
           if (retrying) $('#guide-title').focus({ preventScroll: true });
         }).catch(function () {
           status.textContent = 'We couldn\u2019t check your RSVP. Please try again.';
@@ -119,6 +120,17 @@
     retry.addEventListener('click', function () { check(requestWeekendStatus()); });
     check(pendingStatus);
     pendingStatus = null;
+  }
+
+  function countGuideOpen(visit) {
+    if (!visit || !API_URL) return;
+    function whenVisible() {
+      if (document.visibilityState === 'hidden') return;
+      document.removeEventListener('visibilitychange', whenVisible);
+      postOpen({ action: 'weekendOpen', requestId: visit });
+    }
+    document.addEventListener('visibilitychange', whenVisible);
+    whenVisible();
   }
 
   function personalizeGuide(response) {
@@ -1795,19 +1807,25 @@
   var openSaveId = '';
   function countOpen() {
     if (!API_URL || (!guestKey && !invitationId)) return;
-    var attempts = 0, waiting = false;
     openSaveId = openSaveId || newSaveId();
-    var fields = { action: 'open', key: linkGuestKey || guestKey, id: invitationId,
-      requestId: openSaveId, link: location.href.split('#')[0] };
-    function retryBusy(error) {
-      if (error !== 'busy' || waiting || attempts >= 4) return;
+    postOpen({ action: 'open', key: linkGuestKey || guestKey, id: invitationId,
+      requestId: openSaveId, link: location.href.split('#')[0] });
+  }
+
+  function postOpen(fields) {
+    var attempts = 0, waiting = false;
+    function retry(error) {
+      if (waiting || attempts >= 4) return;
+      if (error !== 'busy' && !(fields.action === 'weekendOpen' && error === 'unreachable')) return;
       waiting = true;
       // Give actual RSVP answers a turn before trying an opening log again.
-      setTimeout(function () { waiting = false; send(); }, 10000 + Math.random() * 8000);
+      setTimeout(function () { waiting = false; send(); }, fields.action === 'weekendOpen'
+        ? 1500 * attempts + Math.random() * 3000 : 10000 + Math.random() * 8000);
     }
     function send() {
       attempts++;
-      sendApi(fields, { refused: retryBusy }).catch(function (err) { retryBusy(err.message); });
+      sendApi(fields, { refused: retry, unsure: function () { retry('unreachable'); } })
+        .catch(function (err) { retry(err.message); });
     }
     try { send(); } catch (e) {}
   }

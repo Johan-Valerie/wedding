@@ -129,4 +129,51 @@ assert.equal(weekend(a).found,false);
     assert.ok(value.includes('&F' + row + '&'));
   }
 }
-console.log('Personal guide, invitation identity, party assignments and private room filtering: OK');
+// Count visible guide visits per invitation, independently of the original opens log.
+{
+  const id = 'sample-id-1';
+  const {sheets, get, post, cache, lock} = createBackendFixture([['Sample First','Sample Second',id]]);
+  const log = sheets['Weekend opens'] = new Sheet([
+    'Opened at (WIB)', 'Invitation no.', 'Invitation name', 'Invitation key', 'Visit ID'
+  ]);
+  const lookup = () => get({action:'status', id, weekend:'1'});
+  const answer = {id, attending:'yes', pax:2, guests:JSON.stringify(['Sample First','Sample Second']),
+    diets:'["none","none"]', welcomeDinner:'["yes","yes"]'};
+  assert.equal(lookup().visit, undefined);
+  assert.equal(post({...answer,action:'rsvp'}).ok, true);
+  assert.equal(lookup().visit, undefined);
+  assert.equal(post({...answer,action:'details',accommodation:'self'}).ok, true);
+  assert.equal(get({action:'status',id}).visit, undefined);
+  const otherData = () => JSON.stringify([sheets.Invitation,sheets.RSVP,sheets['Opens log'],sheets['Guest List']]);
+  const before = otherData();
+  const first = lookup().visit;
+  const second = lookup().visit;
+  assert.ok(first && second && first !== second);
+  const open = requestId => post({action:'weekendOpen',requestId});
+  assert.equal(open('unissued_visit').tracked, false);
+  assert.equal(log.rows.length, 1);
+  lock.available = false;
+  assert.equal(open(first).error, 'busy');
+  assert.equal(lock.waits.at(-1), 1);
+  lock.available = true;
+  assert.equal(open(first).tracked, true);
+  assert.equal(open(first).duplicate, true);
+  cache.delete('save:' + first);
+  assert.equal(open(first).duplicate, true);
+  assert.equal(log.rows.length, 2);
+  assert.ok(Number.isFinite(log.rows[1][0].getTime()));
+  assert.deepEqual(Array.from(log.rows[1].slice(1)),[1,'Sample First & Sample Second','inv:'+id,first]);
+  assert.equal(post({action:'weekendOpen',requestId:second,id:'someone-else',name:'Other'}).tracked,true);
+  assert.equal(log.rows[2][3],'inv:'+id);
+  assert.equal(log.rows.length, 3);
+  const expired = lookup().visit;
+  cache.delete('guide:' + expired);
+  assert.equal(open(expired).tracked, false);
+  assert.equal(log.rows.length, 3);
+  delete sheets['Weekend opens'];
+  const accessible = lookup();
+  assert.equal(accessible.found,true);
+  assert.equal(open(accessible.visit).error,'setup_required');
+  assert.equal(otherData(),before);
+}
+console.log('Personal guide, visit history, invitation identity, party assignments and private room filtering: OK');

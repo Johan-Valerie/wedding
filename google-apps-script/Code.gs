@@ -209,6 +209,7 @@ var GLHEADERS = ['No.','Guest name','Invitation no.','Invitation name','Confirme
    "Matches the Sheet?" compares the link with the row as it is NOW.
    (Not the pre-July "Opens" tab above, which setup() folds in and deletes.) */
 var OLOG_SHEET = 'Opens log';
+var WEEKEND_LOG = 'Weekend opens';
 var OLHEADERS  = ['Time (WIB)','Invitation no.','Name on link','Page shown',
                   'Matches the Sheet?','Link opened'];
 
@@ -530,6 +531,11 @@ function setupDashboard_(ss) {
     ['Custom arrangements',         '=COUNTIFS(' + yes + ',' + I('RSVP!H2:H') + ',"' + ACCOM_LABELS.custom + '")'],
     ['Details still pending',       '=COUNTIFS(' + I('RSVP!D2:D') + ',"Yes",' + I('RSVP!K2:K') + ',"")']
   ];
+  if (ss.getSheetByName(WEEKEND_LOG)) rows.push(
+    ['', ''], ['WEDDING WEEKEND', ''],
+    ['Invitations opened', '=COUNTIF(' + I('Invitation!Z2:Z') + ',">0")'],
+    ['Total guide opens', '=SUM(' + I('Invitation!Z2:Z') + ')']
+  );
   d.getRange(3, 1, rows.length, 2).setValues(rows);
   d.getRange(3, 1, rows.length, 1).setFontWeight('bold');
   d.setColumnWidth(1, 260);
@@ -1010,7 +1016,7 @@ function doPost(e) {
      same queue for 30 seconds. A busy reply is retryable, not a lost RSVP. */
   var lock = LockService.getScriptLock();
   var acquired = false, result;
-  try { acquired = lock.tryLock(p.action === 'open' ? 1 : 5000); } catch (err) {}
+  try { acquired = lock.tryLock(p.action === 'open' || p.action === 'weekendOpen' ? 1 : 5000); } catch (err) {}
   if (!acquired) {
     result = { ok: false, error: 'busy', retryable: true };
     logSaveError_(p, result);
@@ -1021,6 +1027,7 @@ function doPost(e) {
     else if (p.action === 'rsvp') result = handleRsvp_(p);
     else if (p.action === 'details') result = handleDetails_(p);
     else if (p.action === 'open') result = handleOpen_(p);
+    else if (p.action === 'weekendOpen') result = handleWeekendOpen_(p);
     else result = { ok: false, error: 'unknown_action' };
     // Commit before releasing the lock or acknowledging a retry.
     SpreadsheetApp.flush();
@@ -1366,6 +1373,21 @@ function numberGuestList_(rows) {
   rows.forEach(function (r) { r[GLCOL.NO - 1] = String(r[GLCOL.GUEST - 1]).trim() ? ++n : ''; });
 }
 
+// Issued only by a successful guide lookup. The browser supplies no log data.
+function handleWeekendOpen_(p) {
+  var visit = saveId_(p.requestId);
+  var saved = visit && CacheService.getScriptCache().get('guide:' + visit);
+  if (!saved) return { ok: true, tracked: false };
+  var log = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(WEEKEND_LOG);
+  if (!log || !log.getLastRow()) return { ok: false, error: 'setup_required' };
+  var visits = log.getRange(1, 5, log.getLastRow(), 1).getValues();
+  if (visits[0][0] !== 'Visit ID') return { ok: false, error: 'setup_required' };
+  if (visits.some(function (r) { return r[0] === visit; })) return { ok: true, duplicate: true };
+  var party = JSON.parse(saved);
+  log.appendRow([new Date(), party.number, safeText_(party.name), 'inv:' + party.id, visit]);
+  return { ok: true, tracked: true };
+}
+
 function handleOpen_(p) {
   var inv = invitationContext_(false);
   var identity = resolveInvitation_(inv, p);
@@ -1585,6 +1607,16 @@ function weekendStatus_(status, inv, row) {
     // A missing hotel file must not take the itinerary or the RSVP offline.
     try { guide.rooms = weekendRooms_(inv, row, status.guests); }
     catch (err) { guide.rooms = []; }
+  }
+  // A status request alone is not an open. Let the visible page acknowledge it.
+  var id = inv.rowIds[row];
+  if (id && inv.ids[id] === row) {
+    try {
+      var visit = Utilities.getUuid();
+      CacheService.getScriptCache().put('guide:' + visit,
+        JSON.stringify({ id: id, number: row - 1, name: inv.names[row] }), 1800);
+      guide.visit = visit;
+    } catch (err) { /* Bookkeeping must never block the guide. */ }
   }
   return guide;
 }
