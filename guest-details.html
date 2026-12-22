@@ -29,9 +29,9 @@
   </script>
   <link rel="preconnect" href="https://script.google.com" crossorigin>
   <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
-  <script src="assets/js/main.js?v=weekend-fade-1" async data-guest-guide fetchpriority="high" onerror="document.documentElement.classList.remove('guide-loading')"></script>
+  <script src="assets/js/main.js?v=weekend-shuttle-1" async data-guest-guide fetchpriority="high" onerror="document.documentElement.classList.remove('guide-loading')"></script>
   <link rel="preload" as="image" href="assets/img/monogram.webp" fetchpriority="high">
-  <link rel="stylesheet" href="assets/css/guest-details.css?v=weekend-motion-1">
+  <link rel="stylesheet" href="assets/css/guest-details.css?v=weekend-shuttle-1">
   <link rel="preload" as="image" href="assets/img/weekend/cover-194.webp" fetchpriority="high">
   <link rel="preload" as="image" href="assets/img/weekend/garden-341.webp" media="(min-width: 64rem)">
   <link rel="preload" as="font" type="font/woff2" href="assets/fonts/PinyonScript.woff2" crossorigin>
@@ -128,7 +128,7 @@
               <time class="guide-agenda-clock" datetime="2027-01-08T15:00:00+07:00">15:00</time>
               <div>
                 <h3>Hotel pickup</h3>
-                <p>Century Park Hotel</p>
+                <p data-guide-shuttle-hotel>Century Park Hotel</p>
               </div>
             </li>
             <li>
@@ -177,7 +177,7 @@
           </header>
           <div class="guide-reveal">
             <div class="guide-shuttle">
-              <h3>Century Park Hotel to La Chapelle</h3>
+              <h3><span data-guide-shuttle-hotel>Century Park Hotel</span> to La Chapelle</h3>
               <dl data-guide-ceremony hidden>
                 <div><dt>Hotel pickup</dt><dd><time datetime="2027-01-09T14:00:00+07:00">14:00</time></dd></div>
                 <div><dt>Expected venue arrival</dt><dd><time datetime="2027-01-09T14:45:00+07:00">14:45</time></dd></div>
@@ -277,7 +277,7 @@
               </tr>
               <tr>
                 <th scope="row"><time datetime="2027-01-08T15:00:00+07:00">15:00</time></th>
-                <td>Century Park Hotel</td>
+                <td data-guide-shuttle-hotel>Century Park Hotel</td>
                 <td>ICONSIAM</td>
               </tr>
               <tr>
@@ -297,12 +297,12 @@
               </tr>
               <tr data-guide-ceremony hidden>
                 <th scope="row"><time datetime="2027-01-09T14:00:00+07:00">14:00</time></th>
-                <td>Century Park Hotel</td>
+                <td data-guide-shuttle-hotel>Century Park Hotel</td>
                 <td>La Chapelle <em>Holy Matrimony</em></td>
               </tr>
               <tr data-guide-reception hidden>
                 <th scope="row"><time datetime="2027-01-09T15:30:00+07:00">15:30</time></th>
-                <td>Century Park Hotel</td>
+                <td data-guide-shuttle-hotel>Century Park Hotel</td>
                 <td>La Chapelle <em>Reception only</em></td>
               </tr>
             </tbody>
@@ -310,8 +310,8 @@
           <footer class="guide-reveal">
             <div class="guide-addresses">
               <div>
-                <a class="guide-link" href="https://www.google.com/maps/search/?api=1&amp;query=Century+Park+Hotel+Bangkok" target="_blank" rel="noopener" aria-label="Century Park Hotel on Maps">Century Park Hotel <span aria-hidden="true">&#8599;</span></a>
-                <p>9 Ratchaprarop Road, Makkasan, Ratchathewi, Bangkok 10400</p>
+                <a class="guide-link" id="guide-shuttle-map" href="https://www.google.com/maps/search/?api=1&amp;query=Century+Park+Hotel+Bangkok" target="_blank" rel="noopener" aria-label="Century Park Hotel on Maps"><span data-guide-shuttle-hotel>Century Park Hotel</span> <span aria-hidden="true">&#8599;</span></a>
+                <p id="guide-shuttle-address">9 Ratchaprarop Road, Makkasan, Ratchathewi, Bangkok 10400</p>
               </div>
               <div>
                 <a class="guide-link" href="https://maps.app.goo.gl/wJNkqQa7CohiGJSt9" target="_blank" rel="noopener" aria-label="La Chapelle Bangkok on Maps">La Chapelle Bangkok <span aria-hidden="true">&#8599;</span></a>

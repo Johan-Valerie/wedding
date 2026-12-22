@@ -147,7 +147,18 @@
     if (!hotel) return;
     $('#guide-stay').hidden = false;
     $('#guide-hotel').textContent = hotel;
-    if (ritz || stay === 'self' || stay === 'upgrade') return;
+    if (ritz) {
+      $$('[data-guide-shuttle-hotel]', guestGuide).forEach(function (el) { el.textContent = hotel; });
+      var map = $('#guide-shuttle-map', guestGuide);
+      if (map) {
+        var address = '189 Wireless Road, Lumpini, Pathumwan, Bangkok 10330';
+        map.href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(hotel + ', ' + address);
+        map.setAttribute('aria-label', hotel + ' on Maps');
+        $('#guide-shuttle-address', guestGuide).textContent = address;
+      }
+      return;
+    }
+    if (stay === 'self' || stay === 'upgrade') return;
 
     var container = $('#guide-rooms');
     if (!rooms.length) {
